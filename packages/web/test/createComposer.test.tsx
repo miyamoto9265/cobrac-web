@@ -167,6 +167,38 @@ describe("create screen composer", () => {
     expect(api.createProject.mock.calls[0][0]).toMatchObject({ roi: "Hippocampus", tlf: "Spatial memory", urls: ["https://doi.org/10.1/x"], researchMode: true, canon: { mode: "none" } });
   });
 
+  it("leaves the ROI to the agent with 「自動で選ぶ」 and runs once the TLF is written", async () => {
+    await render(<ChatPage />);
+    expect($("roi-auto")?.textContent).toBe("自動で選ぶ");
+    expect($("tlf-auto")).not.toBeNull();
+    await click($("roi-auto"));
+    expect($("roi-input")).toBeNull();
+    expect($("roi-auto-on")?.textContent).toContain("TLF に合う領域をエージェントが選びます");
+    // only one side can be left to the agent
+    expect($("tlf-auto")).toBeNull();
+    expect($<HTMLButtonElement>("create-run")!.disabled).toBe(true);
+    await type($<HTMLTextAreaElement>("tlf-input")!, "Spatial memory");
+    expect($<HTMLButtonElement>("create-run")!.disabled).toBe(false);
+    await key($("tlf-input")!, "Enter");
+    expect(api.createProject.mock.calls[0][0]).toMatchObject({ roi: "", tlf: "Spatial memory" });
+  });
+
+  it("leaves the TLF to the agent, runs with Enter in the ROI, and × goes back to typing", async () => {
+    await render(<ChatPage />);
+    await click($("tlf-auto"));
+    expect($("tlf-input")).toBeNull();
+    expect($("roi-auto")).toBeNull();
+    await click(document.querySelector('[aria-label="自分で書く"]'));
+    expect($("tlf-input")).not.toBeNull();
+    expect($("tlf-auto-on")).toBeNull();
+    await click($("tlf-auto"));
+    await type($<HTMLTextAreaElement>("roi-input")!, "Hippocampus");
+    expect($("roi-auto")).toBeNull();
+    await key($("roi-input")!, "Enter");
+    expect(api.createProject).toHaveBeenCalledTimes(1);
+    expect(api.createProject.mock.calls[0][0]).toMatchObject({ roi: "Hippocampus", tlf: "" });
+  });
+
   it("opens the model menu as a dialog and closes it with Escape, returning focus", async () => {
     await render(<ChatPage />);
     const btn = $<HTMLButtonElement>("composer-model")!;

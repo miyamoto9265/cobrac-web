@@ -28,6 +28,7 @@ function NewProject() {
   const { me, refreshMe } = useAuth();
   const [roi, setRoi] = useState("");
   const [tlf, setTlf] = useState("");
+  const [auto, setAuto] = useState<"roi" | "tlf" | null>(null);
   const [attachments, setAttachments] = useState<AttachmentState>(EMPTY_ATTACHMENTS);
   const defaultModel = usableDefaultModel(me);
   const [run, setRun] = useState<RunSettings>({ model: defaultModel, effort: me?.defaultReasoningEffort ?? null, research: true });
@@ -37,15 +38,15 @@ function NewProject() {
   const [err, setErr] = useState<string | null>(null);
   const files = useAttachments(attachments, setAttachments, busy);
   const uploading = attachmentsBusy(attachments);
-  const canSubmit = !busy && !uploading && !!(roi.trim() || tlf.trim()) && !!(me?.keySource || me?.claudeKeySource || me?.deepseekKeySource) && canonChoiceReady(canon);
+  const canSubmit = !busy && !uploading && !!(auto ? (auto === "roi" ? tlf : roi).trim() : roi.trim() || tlf.trim()) && !!(me?.keySource || me?.claudeKeySource || me?.deepseekKeySource) && canonChoiceReady(canon);
   const submit = async () => {
     if (!canSubmit) return;
     setBusy(true);
     setErr(null);
     try {
       const p = await api.createProject({
-        roi,
-        tlf,
+        roi: auto === "roi" ? "" : roi,
+        tlf: auto === "tlf" ? "" : tlf,
         ...attachmentRequest(attachments),
         model: run.model,
         reasoningEffort: run.effort,
@@ -91,7 +92,7 @@ function NewProject() {
           className={`relative w-full max-w-2xl rounded-3xl border bg-white shadow-sm transition-[border-color,box-shadow] focus-within:border-slate-300 focus-within:shadow-md ${files.drag ? "border-blue-400 ring-4 ring-blue-100" : "border-slate-200"}`}
         >
           <div className="pt-1.5">
-            <PairFields roi={roi} tlf={tlf} onRoi={setRoi} onTlf={setTlf} onSubmit={() => void submit()} canSubmit={canSubmit} disabled={busy} />
+            <PairFields auto={auto} onAuto={setAuto} roi={roi} tlf={tlf} onRoi={setRoi} onTlf={setTlf} onSubmit={() => void submit()} canSubmit={canSubmit} disabled={busy} />
           </div>
           <AttachmentChips a={files} />
           <div className="flex items-center gap-1 px-2 pb-2 pt-1 sm:gap-1.5 sm:px-3">
