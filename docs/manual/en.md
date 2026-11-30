@@ -38,7 +38,7 @@ To run on your own account instead, press "Register" on the provider's row (Open
 
 Press "+ Project" at the top of the sidebar.
 
-1. Write a brain region in **ROI** and the function it serves in **TLF**. Either one alone is enough. Typing a region name in the ROI shows suggestions. "Use example" fills in an example.
+1. Write a brain region in **ROI** and the function it serves in **TLF**. Either one alone is enough. Press "Choose automatically" at the right of the field you leave blank, and the agent chooses one that fits the other. Typing a region name in the ROI shows suggestions. "Use example" fills in an example.
 2. If needed, use the buttons under the input:
    - "+": attach reference materials (files and URLs).
    - "Canon": choose one when circuit definitions should match other projects ([using a Canon](#using-a-canon)).

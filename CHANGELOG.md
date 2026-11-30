@@ -5,6 +5,11 @@ Accumulate changes under `[Unreleased]`, then finalize the version in a release 
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-11-30
+
+### Added
+- New project screen: an empty ROI or TLF field now has a "Choose automatically" (「自動で選ぶ」) button. Pressing it shows clearly that the agent will choose that side to fit the other, instead of typing something like 「おすすめ」. Only one side can be chosen automatically, and the run starts once the other side is filled in. × on the chip goes back to typing.
+
 ## [0.59.2] - 2026-11-24
 
 ### Added

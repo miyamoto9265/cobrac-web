@@ -1,4 +1,4 @@
-import { CornerDownLeft } from "lucide-react";
+import { CornerDownLeft, Sparkles, X } from "lucide-react";
 import { forwardRef, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useI18n } from "../../i18n";
 import { useMediaQuery } from "../../lib/useMediaQuery";
@@ -22,7 +22,12 @@ export function PairFields({
   onSubmit,
   canSubmit,
   disabled,
+  auto = null,
+  onAuto,
 }: {
+  /** the field the user chose not to specify (「自動で選ぶ」): the agent picks it to fit the other one */
+  auto?: "roi" | "tlf" | null;
+  onAuto?: (v: "roi" | "tlf" | null) => void;
   roi: string;
   tlf: string;
   onRoi: (v: string) => void;
@@ -92,6 +97,8 @@ export function PairFields({
     e.preventDefault();
     if (e.metaKey || e.ctrlKey) return submitIfReady();
     if (hintsOpen && active >= 0) return pick(active);
+    // with the TLF left to the agent, Enter in the ROI runs like Enter in the TLF
+    if (auto === "tlf") return coarse ? undefined : submitIfReady();
     tlfRef.current?.focus();
   };
   const onTlfKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -111,7 +118,45 @@ export function PairFields({
   };
 
   const fade = `transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${shown ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1"}`;
-  const empty = !roi && !tlf;
+  const empty = !roi && !tlf && !auto;
+  // 「自動で選ぶ」 is offered on an empty field while the other field is not already left to the agent
+  const autoChip = (which: "roi" | "tlf") =>
+    onAuto && !auto && !(which === "roi" ? roi : tlf) ? (
+      <button
+        type="button"
+        onClick={() => {
+          onAuto(which);
+          (which === "roi" ? tlfRef : roiRef).current?.focus();
+        }}
+        disabled={disabled}
+        data-testid={`${which}-auto`}
+        title={t(which === "roi" ? "chat.autoRoiTip" : "chat.autoTlfTip")}
+        className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-500 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 coarse:min-h-9 coarse:px-2.5"
+      >
+        {t("chat.auto")}
+      </button>
+    ) : null;
+  const autoField = (which: "roi" | "tlf") => (
+    <div className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1" data-testid={`${which}-auto-on`}>
+      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 py-0.5 pl-2 pr-1 text-sm font-medium text-blue-700 ring-1 ring-inset ring-blue-200">
+        <Sparkles size={13} aria-hidden />
+        {t("chat.auto")}
+        <button
+          type="button"
+          onClick={() => {
+            onAuto?.(null);
+            requestAnimationFrame(() => (which === "roi" ? roiRef : tlfRef).current?.focus());
+          }}
+          disabled={disabled}
+          aria-label={t("chat.autoClear")}
+          className="ml-0.5 flex h-5 w-5 items-center justify-center rounded-full text-blue-500 hover:bg-blue-100 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 coarse:h-8 coarse:w-8"
+        >
+          <X size={12} aria-hidden />
+        </button>
+      </span>
+      <span className="text-xs text-slate-400">{t(which === "roi" ? "chat.autoRoiNote" : "chat.autoTlfNote")}</span>
+    </div>
+  );
 
   return (
     <div className="relative" data-testid="pair-fields">
@@ -119,24 +164,34 @@ export function PairFields({
         tag="ROI"
         sub={t("chat.roiShort")}
         active={focused === "roi"}
+        dim={auto === "roi"}
         field={
-          <AutoTextarea
-            ref={roiRef}
-            value={roi}
-            onChange={(v) => {
-              onRoi(v);
-              setDismissed(false);
-            }}
-            onKeyDown={onRoiKey}
-            onFocus={() => setFocused("roi")}
-            onBlur={() => setFocused((f) => (f === "roi" ? null : f))}
-            label={t("chat.roi")}
-            placeholder={<span className={fade}>{exRoi}</span>}
-            enterKeyHint="next"
-            disabled={disabled}
-            testId="roi-input"
-            combobox={{ listId, open: hintsOpen, activeId: active >= 0 ? `${listId}-${active}` : undefined }}
-          />
+          auto === "roi" ? (
+            autoField("roi")
+          ) : (
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <AutoTextarea
+                  ref={roiRef}
+                  value={roi}
+                  onChange={(v) => {
+                    onRoi(v);
+                    setDismissed(false);
+                  }}
+                  onKeyDown={onRoiKey}
+                  onFocus={() => setFocused("roi")}
+                  onBlur={() => setFocused((f) => (f === "roi" ? null : f))}
+                  label={t("chat.roi")}
+                  placeholder={<span className={fade}>{exRoi}</span>}
+                  enterKeyHint="next"
+                  disabled={disabled}
+                  testId="roi-input"
+                  combobox={{ listId, open: hintsOpen, activeId: active >= 0 ? `${listId}-${active}` : undefined }}
+                />
+              </div>
+              {autoChip("roi")}
+            </div>
+          )
         }
       >
         {hintsOpen && (
@@ -170,20 +225,30 @@ export function PairFields({
         sub={t("chat.tlfShort")}
         help={`${t("chat.roiHelp")}\n${t("chat.tlfHelp")}`}
         active={focused === "tlf"}
+        dim={auto === "tlf"}
         field={
-          <AutoTextarea
-            ref={tlfRef}
-            value={tlf}
-            onChange={onTlf}
-            onKeyDown={onTlfKey}
-            onFocus={() => setFocused("tlf")}
-            onBlur={() => setFocused((f) => (f === "tlf" ? null : f))}
-            label={t("chat.tlf")}
-            placeholder={<span className={`${fade} delay-75`}>{exTlf}</span>}
-            enterKeyHint={coarse ? "enter" : "go"}
-            disabled={disabled}
-            testId="tlf-input"
-          />
+          auto === "tlf" ? (
+            autoField("tlf")
+          ) : (
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <AutoTextarea
+                  ref={tlfRef}
+                  value={tlf}
+                  onChange={onTlf}
+                  onKeyDown={onTlfKey}
+                  onFocus={() => setFocused("tlf")}
+                  onBlur={() => setFocused((f) => (f === "tlf" ? null : f))}
+                  label={t("chat.tlf")}
+                  placeholder={<span className={`${fade} delay-75`}>{exTlf}</span>}
+                  enterKeyHint={coarse ? "enter" : "go"}
+                  disabled={disabled}
+                  testId="tlf-input"
+                />
+              </div>
+              {autoChip("tlf")}
+            </div>
+          )
         }
       />
       {empty && (
@@ -213,12 +278,12 @@ export function PairFields({
  * column (a short code over a small word), the field, then a "?" or another small control at the right. Only the TLF row
  * carries the "?" (for both fields), so Tab goes straight from ROI to TLF.
  */
-export function Row({ tag, sub, help, trail, active, field, children }: { tag: string; sub: string; help?: string; trail?: ReactNode; active: boolean; field: ReactNode; children?: ReactNode }) {
+export function Row({ tag, sub, help, trail, active, dim, field, children }: { tag: string; sub: string; help?: string; trail?: ReactNode; active: boolean; dim?: boolean; field: ReactNode; children?: ReactNode }) {
   return (
     <div className={`flex items-start gap-3 px-3 py-3 transition-colors sm:gap-4 sm:px-4 sm:py-3.5 ${active ? "bg-blue-50/50" : ""}`}>
       <div className="w-10 shrink-0 select-none pt-1 text-center sm:w-11" aria-hidden>
         {/* a tag longer than four characters (“Canon”) is set tighter so that it stays inside the tag column */}
-        <span className={`block font-mono font-semibold ${tag.length > 4 ? "text-[12px] leading-[1.625]" : "text-[13px] tracking-wider"} ${active ? "text-blue-600" : "text-slate-500"}`}>{tag}</span>
+        <span className={`block font-mono font-semibold ${tag.length > 4 ? "text-[12px] leading-[1.625]" : "text-[13px] tracking-wider"} ${active ? "text-blue-600" : dim ? "text-slate-400" : "text-slate-500"}`}>{tag}</span>
         {sub && <span className="block text-[11px] leading-tight text-slate-400">{sub}</span>}
       </div>
       <div className="relative min-w-0 flex-1">
