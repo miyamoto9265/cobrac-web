@@ -6,7 +6,7 @@
 
 import { canonIssueScope, isOpenIssue } from "./canonIssues.js";
 import { canonFromProject, currentCanonSnapshot, diffCanon, type CanonConflict, type CanonSnapshot, type ProjectCanonFiles } from "./canonMerge.js";
-import { modernCircuitId as cid, normalizeUcDescriptor } from "./ucNaming.js";
+import { canonicalUcDescriptor, modernCircuitLabel as cid, normalizeUcDescriptor, ucAnchorKey, type CircuitIdRules } from "./ucNaming.js";
 
 /** Folder next to the project folder (`<workDir>/canon/`); not synced back to the project. */
 export const CANON_AGENT_DIR = "canon";
@@ -22,17 +22,31 @@ export interface CanonRunInfo {
 const GENERATION_ERRORS = new Set(["C1", "C2c", "C3", "C4", "C5", "C6", "C8"]);
 const GENERATION_WARNINGS = new Set(["C2b", "C7", "C8b", "C9b", "C12"]);
 
+/** A grouping's name as a BIF Circuit ID (A-Z a-z 0-9 . _ ~). */
+const bifName = (name: string) => name.replace(/[^A-Za-z0-9._~]+/g, "_").replace(/^_+|_+$/g, "");
+
+/**
+ * The Circuit ID and label the agent writes for a Canon entry. Under the 2026-12-11 rules the Circuit ID is the
+ * descriptor in its current form and the Canon's short name is the label; under the older rules the short name is the
+ * Circuit ID and the descriptor stays next to it.
+ */
+function canonNaming(c: { circuitId: string; descriptor?: string }, rules: CircuitIdRules | undefined): { circuitId: string; label?: string; descriptor?: string } {
+  if (rules !== "descriptor") return { circuitId: cid(c.circuitId), ...(c.descriptor !== undefined ? { descriptor: c.descriptor } : {}) };
+  if (!c.descriptor) return { circuitId: bifName(c.circuitId) };
+  const canon = canonicalUcDescriptor(c.descriptor);
+  return { circuitId: "text" in canon ? canon.text : c.descriptor, label: cid(c.circuitId) };
+}
+
 /** Files written to `<workDir>/canon/` for the agent (JSON with Circuit IDs in their current form, so the agent can copy them). */
-export function canonAgentFiles(stored: CanonSnapshot, info: CanonRunInfo, projectId: string): Record<string, string> {
+export function canonAgentFiles(stored: CanonSnapshot, info: CanonRunInfo, projectId: string, rules?: CircuitIdRules): Record<string, string> {
   const snapshot = currentCanonSnapshot(stored);
   // an entry an open problem reaches carries the reasons, so the agent checks it instead of copying it
   const reasons = new Map((snapshot.issues ?? []).filter(isOpenIssue).map((i) => [i.id, `${i.label}: ${i.reason}`]));
   const problems = (ids: string[] | undefined) => (ids?.length ? { problems: ids.map((id) => reasons.get(id) ?? id) } : {});
-  const idOf = new Map(snapshot.circuits.map((c) => [c.key, cid(c.circuitId)]));
-  for (const g of snapshot.groups) idOf.set(g.key, cid(g.circuitId));
+  const idOf = new Map(snapshot.circuits.map((c) => [c.key, canonNaming(c, rules).circuitId]));
+  for (const g of snapshot.groups) idOf.set(g.key, canonNaming({ circuitId: g.circuitId }, rules).circuitId);
   const circuits = snapshot.circuits.map((c) => ({
-    circuitId: cid(c.circuitId),
-    descriptor: c.descriptor,
+    ...canonNaming(c, rules),
     names: c.names,
     uniform: c.status === "uniform",
     subCircuits: c.subCircuits.map((k) => idOf.get(k) ?? k),
@@ -44,8 +58,8 @@ export function canonAgentFiles(stored: CanonSnapshot, info: CanonRunInfo, proje
     ...problems(c.issueIds),
   }));
   const connections = snapshot.connections.map((c) => ({
-    sender: cid(c.senderCircuitId),
-    receiver: cid(c.receiverCircuitId),
+    sender: idOf.get(c.sender) ?? cid(c.senderCircuitId),
+    receiver: idOf.get(c.receiver) ?? cid(c.receiverCircuitId),
     referenceIds: c.referenceId ? [c.referenceId] : [],
     senderRelation: c.senderRelation,
     senderInLiterature: c.senderInLiterature,
@@ -63,13 +77,16 @@ export function canonAgentFiles(stored: CanonSnapshot, info: CanonRunInfo, proje
   const references = snapshot.references.map((r) => ({ id: r.key, doi: r.doi, pmid: r.pmid, title: r.title, journal: r.journal, literatureType: r.literatureType, check: r.check, state: r.state, ...problems(r.issueIds) }));
   // what this project already uses, plus circuits on the same anchors (their parents, children and siblings)
   const mine = new Set(snapshot.roles.find((r) => r.projectId === projectId)?.ucRoles.map((u) => u.key) ?? []);
-  const heads = new Set([...mine].map((k) => k.split("/")[0]));
-  const relevant = [...new Set(snapshot.circuits.filter((c) => mine.has(c.key) || heads.has(c.key.split("/")[0])).map((c) => cid(c.circuitId)))];
+  const headOf = (k: string) => ucAnchorKey(k) ?? k;
+  const heads = new Set([...mine].map(headOf));
+  const relevant = [...new Set(snapshot.circuits.filter((c) => mine.has(c.key) || heads.has(headOf(c.key))).map((c) => idOf.get(c.key) ?? cid(c.circuitId)))];
   const readme =
     `# Canon "${info.name}" (${info.canonId}), revision ${info.revision}\n\n` +
     (info.policy ? `## Granularity policy\n\n${info.policy}\n\n` : "") +
     "## Files\n\n" +
-    "- `circuits.json`: every circuit of the Canon (Circuit ID, UC Descriptor, names, `uniform`, Sub-Circuits, properties)\n" +
+    (rules === "descriptor"
+      ? "- `circuits.json`: every circuit of the Canon (Circuit ID, label, names, `uniform`, Sub-Circuits, properties)\n"
+      : "- `circuits.json`: every circuit of the Canon (Circuit ID, UC Descriptor, names, `uniform`, Sub-Circuits, properties)\n") +
     "- `connections.json`: UC-to-UC connections, one per paper, with their literature fields (already quote-checked when `quoteCheck` starts with `verified`)\n" +
     "- `references.json`: references of the Canon (already checked when `check` is `verified`)\n" +
     "- `state`: `flagged` entries with `problems` have an open problem in the Canon (the reasons are listed); `invalidated` entries are withdrawn. Do not copy either as they are.\n" +
@@ -90,12 +107,16 @@ export function canonDescriptorKeys(stored: CanonSnapshot): Set<string> {
 }
 
 /** Note appended to the HCD phase spec when the project follows a Canon. */
-export function canonSpecNote(info: CanonRunInfo): string {
+export function canonSpecNote(info: CanonRunInfo, rules?: CircuitIdRules): string {
+  const ids = rules === "descriptor";
   return (
     `\n\n## Canon for this run\n\n` +
     `This project belongs to the Canon "${info.name}" (revision ${info.revision}); its definitions are in \`${CANON_AGENT_DIR}/\` (read-only, see \`${CANON_AGENT_DIR}/README.md\`). ` +
-    "Within a Canon every UC Descriptor has one definition. Before defining a circuit, look it up in `canon/circuits.json`:\n\n" +
-    "- If the descriptor is there, use its Circuit ID, official name, transmitter, modulation type and Source of ID as they are.\n" +
+    (ids
+      ? "Within a Canon every Circuit ID has one definition. Before defining a circuit, look it up in `canon/circuits.json`:\n\n" +
+        "- If the Circuit ID is there, use it with its label, official name, transmitter, modulation type and Source of ID as they are.\n"
+      : "Within a Canon every UC Descriptor has one definition. Before defining a circuit, look it up in `canon/circuits.json`:\n\n" +
+        "- If the descriptor is there, use its Circuit ID, official name, transmitter, modulation type and Source of ID as they are.\n") +
     "- If it is a Collection in the Canon (`uniform: false`), make it a Collection here too and connect its Sub-Circuits (the ones this TLF needs), never the Collection itself. Evidence reported for the whole unit goes on the UC connection with relation `<`.\n" +
     "- If it is Uniform in the Canon, do not split it into finer UCs here. If this TLF really needs a finer split, write why in `decision_log.md` and ask the user (status `question`).\n" +
     "- When you use a connection or a reference that is in `canon/connections.json` / `canon/references.json`, copy the record as it is (same Reference ID, relations, literature names, quote); checked records are not re-checked.\n" +
@@ -117,7 +138,7 @@ function describe(c: CanonConflict): string {
     case "C3":
       return `${at} is Uniform (${c.canon}) but a finer circuit \`${c.field}\` of the same anchor also exists (${c.incoming}); in the Canon the coarser one must be a Collection, or the finer one must not be used.`;
     case "C4":
-      return `${at}: Circuit ID and UC Descriptor must match the Canon one to one (Canon: ${c.canon}, here: ${c.incoming}).`;
+      return `${at}: the short name (label) and the descriptor must match the Canon one to one (Canon: ${c.canon}, here: ${c.incoming}).`;
     case "C5":
       return `Connection ${at}: its ${c.field} is a Collection in the Canon; connect one of its Sub-Circuits instead.`;
     case "C6":

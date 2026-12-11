@@ -92,7 +92,7 @@ describe("canonGenerationProblems", () => {
 
   it("turns rule violations into errors", () => {
     const r = canonGenerationProblems(canonRev1(), info(), "u7m2q9xa-5", coarse);
-    expect(r.errors.join("\n")).toContain("`bna:29-30/side:left` is a Collection in the Canon but a UC here");
+    expect(r.errors.join("\n")).toContain("`bna_29_30.side~left` is a Collection in the Canon but a UC here");
     expect(r.errors.every((e) => e.startsWith('Canon "Language" rev 1: '))).toBe(true);
   });
 
@@ -122,7 +122,17 @@ describe("checked records and follow status", () => {
   it("gives the agent current Circuit IDs and keys from a Canon written in the older forms", () => {
     const s = canonRev1();
     const old = (id: string) => id.replace(/^(\w+)\((.*?)\.?left\)$/, (_, h: string, items: string) => `${h}@L${items ? `(${items.replaceAll(".", ",")})` : ""}`);
-    const oldKey = (k: string) => k.replace(/^bna:(\d+)-\d+(.*)\/side:left$/, "bna:$1$2");
+    // the current key (`bna_29_30.layer~l3.celltype~it.side~left`) as stored before side became a facet (`bna:29/lay:l3/cell:it`)
+    const AXES: Record<string, string> = { layer: "lay", celltype: "cell" };
+    const oldKey = (k: string) => {
+      const m = /^bna_(\d+)_\d+((?:\.[a-z]+~[a-z0-9_]+)*)\.side~left$/.exec(k);
+      if (!m) return k;
+      const facets = m[2].split(".").filter(Boolean).map((p) => {
+        const [a, v] = p.split("~");
+        return `/${AXES[a] ?? a}:${v}`;
+      });
+      return `bna:${m[1]}${facets.join("")}`;
+    };
     for (const c of s.circuits) (c.circuitId = old(c.circuitId)), (c.key = oldKey(c.key)), (c.subCircuits = c.subCircuits.map(oldKey));
     for (const c of s.connections) {
       (c.senderCircuitId = old(c.senderCircuitId)), (c.receiverCircuitId = old(c.receiverCircuitId));

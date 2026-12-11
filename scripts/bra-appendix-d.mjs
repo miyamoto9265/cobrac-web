@@ -344,7 +344,8 @@ export function buildModel(bra) {
       transmitter: x.get("Transmitter"),
       modulationType: x.get("Modulation Type"),
       comments: x.get("Comments"),
-      descriptor: x.get("UC Descriptor"),
+      // CoBRAC-v1-2 (2026-12-11) has no UC Descriptor column: the Circuit ID is the descriptor
+      descriptor: x.get("UC Descriptor") || (/^(HOMBA|BNAG?)_/.test(x.get("Circuit ID")) ? x.get("Circuit ID") : ""),
     };
   });
   const connections = conT.records.map((x) => ({
@@ -440,10 +441,10 @@ const BNA_SUBCORTICAL_GROUPS = ["Amyg", "Hipp", "BG", "Tha"];
  */
 function neocorticalWholeArea(c) {
   if (c.descriptor) {
-    if (/\/(lay|cell):/.test(c.descriptor)) return false;
-    const area = /^BNA:(\d{1,3})/.exec(c.descriptor);
+    if (/\/(lay|cell):|\.(layer|celltype)~/.test(c.descriptor)) return false;
+    const area = /^BNA[:_](\d{1,3})/.exec(c.descriptor);
     if (area) return Number(area[1]) <= 210 && ![115, 116, 117, 118].includes(Number(area[1]));
-    const group = /^BNAG:([A-Za-z]+)/.exec(c.descriptor);
+    const group = /^BNAG[:_]([A-Za-z]+)/.exec(c.descriptor);
     return !!group && !BNA_SUBCORTICAL_GROUPS.includes(group[1]);
   }
   const text = `${c.id} ${c.names}`;
@@ -611,8 +612,8 @@ function extras(m, opts) {
     { item: "Notation が Circuit ID の写し", info: `${m.connections.filter((c) => !m.columns.relation || c.senderNotation === c.sender).length} / ${m.connections.length}（sCID）` },
     { item: "ROI レコード（ROI_<Project ID>）", info: m.circuits.some((c) => isRoiRow(c.id)) ? "あり" : "なし" },
     { item: "Uniform=FALSE（Collection）の Circuit", info: `${m.circuits.filter((c) => c.uniform === false && !isRoiRow(c.id)).length}（ROI レコードを除く）/ UC ${ucs.length}` },
-    { item: "UC Descriptor", info: `${ucs.filter((c) => c.descriptor).length} / ${ucs.length}` },
-    { item: "ファセット付き UC（層・細胞種など）", info: `${ucs.filter((c) => /\/(part|lay|cell|nt|mol|in|out|resp):/.test(c.descriptor)).length} / ${ucs.length}` },
+    { item: "UC Descriptor（v1-2 は記述子の形の Circuit ID）", info: `${ucs.filter((c) => c.descriptor).length} / ${ucs.length}` },
+    { item: "ファセット付き UC（層・細胞種など）", info: `${ucs.filter((c) => /\/(part|lay|cell|nt|mol|in|out|resp):|~/.test(c.descriptor)).length} / ${ucs.length}` },
     { item: "Source of ID の内訳", info: Object.entries(ucs.reduce((a, c) => { const k = SOURCE_OF_ID_KEYWORDS.includes(c.sourceOfId) || SOURCE_OF_ID_EXTENSIONS.includes(c.sourceOfId) ? c.sourceOfId : (c.sourceOfId.match(/\[[^\]]+\]/g)?.length ?? 0) > 1 ? "複数文献" : REF_ID_RE.test(c.sourceOfId) ? "文献 1 件" : c.sourceOfId ? "その他" : "(空)"; a[k] = (a[k] ?? 0) + 1; return a; }, {})).map(([k, v]) => `${k}: ${v}`).join(", ") },
     { item: "Pointers on literature の語数（中央値・最小・最大）", info: m.connections.length ? `${median(words_)} / ${Math.min(...words_)} / ${Math.max(...words_)}（${minWords} 語以上: ${words_.filter((w) => w >= minWords).length} / ${m.connections.length}）` : "—" },
     { item: "Connections（件数 / sender→receiver の組 / 引用文献）", info: `${m.connections.length} / ${pairs.size} / ${refsCited.size}` },

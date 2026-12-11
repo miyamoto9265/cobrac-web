@@ -5,6 +5,12 @@ Accumulate changes under `[Unreleased]`, then finalize the version in a release 
 
 ## [Unreleased]
 
+### Changed
+- Circuit naming follows the WBAI naming WG (2026-12-06): for new projects the Circuit ID is the anchor plus facets itself, and "UC Descriptor" is gone. The Circuit ID uses only `A-Z a-z 0-9 . _ ~` (RFC 3986, no `-`), with one role per symbol: `.` separates parts, `~` joins an axis to its value, `_` joins words (`HOMBA_12261.transmitter~DA.out~HOMBA_10339`, `BNA_57_58.layer~L5.side~left`, `HOMBA_10341.marker~DRD1_pos`). Facet axes are now `part`, `layer`, `celltype`, `transmitter`, `marker`, `in`, `out`, `side`; `resp` was removed (write it in Comments)
+- The former short Circuit ID (`VTA(DA.out-NAC)`) stays as the label: the HCD and FRG graphs show it, and the details panel shows the Circuit ID under it. In the BRA output (CSV format `CoBRAC-v1-2`) Names holds the label and the official name and synonyms move to the first line of Comments (`Names: …`); Circuits.csv has no UC Descriptor column any more
+- Canons key circuits by the normalized Circuit ID. Older projects' UC Descriptors are converted to it, so old and new projects in one Canon match the same circuits
+- Projects created before this change keep their UC Descriptors and short Circuit IDs: they are checked, prompted and exported as before (CSV format `CoBRAC-v1-1`), and a public copy keeps its source's rules
+
 ## [0.60.0] - 2026-11-30
 
 ### Added

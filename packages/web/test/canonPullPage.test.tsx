@@ -154,13 +154,13 @@ describe("Canon PR review page", () => {
     api.canonPull.mockResolvedValue(detail());
     api.commentPull.mockResolvedValue({ event: {} });
     await render();
-    await click($('li[data-item="circuit:bna:29-30/side:left"] > button'));
-    const row = $('li[data-item="circuit:bna:29-30/side:left"]')!;
+    await click($('li[data-item="circuit:bna_29_30.side~left"] > button'));
+    const row = $('li[data-item="circuit:bna_29_30.side~left"]')!;
     expect(row.querySelector("table")!.textContent).toContain("collection");
     expect(row.querySelector('[data-differs="true"]')).not.toBeNull();
     await type(row.querySelector('[data-testid="comment-input"]') as HTMLTextAreaElement, "Why a Collection?");
     await click([...row.querySelectorAll("button")].find((b) => b.textContent?.includes("Comment")));
-    expect(api.commentPull).toHaveBeenCalledWith("u7m2q9xa-c1", 2, "Why a Collection?", "circuit:bna:29-30/side:left");
+    expect(api.commentPull).toHaveBeenCalledWith("u7m2q9xa-c1", 2, "Why a Collection?", "circuit:bna_29_30.side~left");
   });
 
   it("lists the system checks by group with their Master codes", async () => {
@@ -194,9 +194,9 @@ describe("Canon PR review page", () => {
       result: {
         review: {
           summary: "Splits A44d(left).",
-          flags: [{ severity: "high", title: "Granularity", reason: "The Canon keeps A44d(left) uniform.", items: ["circuit:bna:29-30/side:left"], checks: [], references: ["[Catani, 2005]"] }],
+          flags: [{ severity: "high", title: "Granularity", reason: "The Canon keeps A44d(left) uniform.", items: ["circuit:bna_29_30.side~left"], checks: [], references: ["[Catani, 2005]"] }],
           verify: [],
-          comments: [{ item: "circuit:bna:29-30/side:left", text: "Is the split needed for the TLF?" }],
+          comments: [{ item: "circuit:bna_29_30.side~left", text: "Is the split needed for the TLF?" }],
         },
         dropped: 0,
         model: "gpt-6-luna",
@@ -212,7 +212,7 @@ describe("Canon PR review page", () => {
     expect($('[data-testid="ai-summary"]')!.textContent).toBe("Splits A44d(left).");
     expect($('[data-testid="ai-flag"]')!.querySelector('a[href="https://doi.org/10.1002/ana.20319"]')).not.toBeNull();
     await click($('[data-testid="ai-use-comment"]'));
-    const box = $('li[data-item="circuit:bna:29-30/side:left"] [data-testid="comment-input"]') as HTMLTextAreaElement;
+    const box = $('li[data-item="circuit:bna_29_30.side~left"] [data-testid="comment-input"]') as HTMLTextAreaElement;
     expect(box.value).toBe("Is the split needed for the TLF?");
     expect($('[data-testid="ai-decision"]')).toBeNull();
   });

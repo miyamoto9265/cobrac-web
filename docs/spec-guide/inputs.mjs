@@ -23,6 +23,8 @@ export const PROMPT_SOURCES = [
   ["prompts/AGENTS.md", "共通ルール（AGENTS.md）"],
   ["prompts/phases/RESEARCH.md", "調査ステップ（RESEARCH.md）"],
   ["prompts/phases/HCD.md", "HCD の基本仕様（HCD.md）"],
+  ["prompts/phases/HCD_naming.md", "HCD の命名規則（HCD_naming.md）"],
+  ["prompts/phases/HCD_naming_legacy.md", "HCD の古い命名規則（HCD_naming_legacy.md）"],
   ["prompts/phases/HCD_roi_rules.md", "HCD の ROI 規則（HCD_roi_rules.md）"],
   ["prompts/phases/FRG.md", "FRG の基本仕様（FRG.md）"],
   ["prompts/phases/FRG_gn_rules.md", "FRG の GN 規則（FRG_gn_rules.md）"],

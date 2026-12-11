@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { blockingConflicts, canonFromCanon, composeSeeds, canonFromProject, diffCanon, emptyCanonSnapshot, mergeCanon, type CanonIncoming, type CanonSnapshot } from "../src/index.js";
+import { blockingConflicts, canonFromCanon, composeSeeds, canonFromProject, diffCanon, emptyCanonSnapshot, mergeCanon, type CanonIncoming, type CanonSnapshot, normalizeUcDescriptor } from "../src/index.js";
+
+/** A circuit key (or connection key) written in the older descriptor form, in the current form. */
+const K = (s: string) => s.split("|").map((p) => (/^(homba|bna|bnag):/.test(p) ? normalizeUcDescriptor(p) : p)).join("|");
 
 interface Uc {
   id: string;
@@ -94,8 +97,8 @@ describe("canonFromProject", () => {
       [A44.id, "collection"],
     ]);
     const col = inc.circuits.find((c) => c.circuitId === A44.id)!;
-    expect(col.subCircuits).toEqual(["bna:29-30/lay:l3/cell:it/side:left", "bna:29-30/lay:l5/cell:pt/side:left"]);
-    expect(inc.connections[0]).toMatchObject({ key: "bna:29-30/lay:l3/cell:it/side:left|bna:75-76/side:left|[Catani, 2005]", taxon: "Human", method: "DW-MRI", senderRelation: "<" });
+    expect(col.subCircuits).toEqual([K("bna:29-30/lay:l3/cell:it/side:left"), K("bna:29-30/lay:l5/cell:pt/side:left")]);
+    expect(inc.connections[0]).toMatchObject({ key: K("bna:29-30/lay:l3/cell:it/side:left|bna:75-76/side:left|[Catani, 2005]"), taxon: "Human", method: "DW-MRI", senderRelation: "<" });
     expect(inc.references[0]).toMatchObject({ key: "[Catani, 2005]", doi: "10.1002/ana.20319" });
     expect(inc.bif).toHaveLength(1);
     expect(inc.roles[0].ucRoles.map((r) => r.circuitId)).toEqual([A44IT.id, A44PT.id, A22.id]);
@@ -121,9 +124,9 @@ describe("diffCanon: conflict rules", () => {
     const canon = canonWith(coarse());
     const d = diffCanon(canon, fine());
     const c1 = d.conflicts.find((c) => c.code === "C1")!;
-    expect(c1).toMatchObject({ severity: "error", key: "bna:29-30/side:left", canon: "uniform", incoming: "collection", resolvable: true });
+    expect(c1).toMatchObject({ severity: "error", key: K("bna:29-30/side:left"), canon: "uniform", incoming: "collection", resolvable: true });
     // the coarse project's A44d(left) → A22c(left) would end on a Collection
-    expect(d.impacts).toEqual([{ projectId: "u7m2q9xa-1", keys: expect.arrayContaining(["bna:29-30/side:left"]) }]);
+    expect(d.impacts).toEqual([{ projectId: "u7m2q9xa-1", keys: expect.arrayContaining([K("bna:29-30/side:left")]) }]);
     expect(blockingConflicts(d, {}).map((c) => c.code)).toContain("C1");
 
     // adopting the Collection is the only resolution, so the fine UCs are not reported as C3
@@ -131,8 +134,8 @@ describe("diffCanon: conflict rules", () => {
     // the other direction: the coarse project would make A44d(left) uniform over the Canon's finer UCs
     expect(diffCanon(canonWith(fine()), coarse()).conflicts.map((c) => c.code)).toEqual(expect.arrayContaining(["C1", "C3"]));
     const next = mergeCanon(canon, fine(), d, { [c1.id]: "incoming" }, 2, "t2");
-    expect(next.circuits.find((c) => c.key === "bna:29-30/side:left")!.status).toBe("collection");
-    expect(next.connections.find((c) => c.sender === "bna:29-30/side:left")!.state).toBe("flagged");
+    expect(next.circuits.find((c) => c.key === K("bna:29-30/side:left"))!.status).toBe("collection");
+    expect(next.connections.find((c) => c.sender === K("bna:29-30/side:left"))!.state).toBe("flagged");
   });
 
   it("C2: a subset of the decomposition is fine, a superset is a warning, a different split is an error", () => {
@@ -145,7 +148,7 @@ describe("diffCanon: conflict rules", () => {
     const c2b = ds.conflicts.find((c) => c.code === "C2b")!;
     expect(c2b.severity).toBe("warning");
     const next = mergeCanon(canon, superset, ds, { [c2b.id]: "incoming" }, 2, "t2");
-    expect(next.circuits.find((c) => c.key === "bna:29-30/side:left")!.subCircuits).toHaveLength(3);
+    expect(next.circuits.find((c) => c.key === K("bna:29-30/side:left"))!.subCircuits).toHaveLength(3);
 
     const byLayer = canonFromProject("u7m2q9xa-6", 1, files([{ id: "A44d(L3.left)", d: "BNA:29-30/lay:L3/side:left" }, { id: "A44d(L5.left)", d: "BNA:29-30/lay:L5/side:left" }], [], [{ id: A44.id, d: A44.d, subs: ["A44d(L3.left)", "A44d(L5.left)"] }]));
     expect(diffCanon(canon, byLayer).conflicts.find((c) => c.code === "C2c")).toMatchObject({ severity: "error", resolvable: true });
@@ -155,7 +158,7 @@ describe("diffCanon: conflict rules", () => {
     const canon = canonWith(canonFromProject("u7m2q9xa-1", 1, files([{ id: "NAC", d: "BNA:223-224" }], [])));
     const inc = canonFromProject("u7m2q9xa-2", 1, files([{ id: "NAC(shell.DRD1+)", d: "BNA:223-224/part:HOMBA:10341/mol:DRD1+" }], []));
     const c3 = diffCanon(canon, inc).conflicts.find((c) => c.code === "C3")!;
-    expect(c3).toMatchObject({ severity: "error", key: "bna:223-224" });
+    expect(c3).toMatchObject({ severity: "error", key: K("bna:223-224") });
     expect(c3.resolvable).toBeFalsy();
   });
 
@@ -174,20 +177,21 @@ describe("diffCanon: conflict rules", () => {
     const d = diffCanon(left, right);
     expect(d.conflicts).toEqual([]);
     expect(mergeCanon(left, right, d, {}, 2, "t2").circuits.map((c) => [c.key, c.circuitId])).toEqual([
-      ["bna:29-30/side:left", "A44d(left)"],
-      ["bna:29-30/side:right", "A44d(right)"],
-      ["bna:75-76/side:left", "A22c(left)"],
-      ["bna:75-76/side:right", "A22c(right)"],
+      [K("bna:29-30/side:left"), "A44d(left)"],
+      [K("bna:29-30/side:right"), "A44d(right)"],
+      [K("bna:75-76/side:left"), "A22c(left)"],
+      [K("bna:75-76/side:right"), "A22c(right)"],
     ]);
     const both = canonFromProject("u7m2q9xa-3", 1, files([{ id: "A44d", d: "BNA:29-30" }], []));
-    expect(diffCanon(left, both).conflicts.find((c) => c.code === "C3")).toMatchObject({ key: "bna:29-30", field: "bna:29-30/side:left" });
+    expect(diffCanon(left, both).conflicts.find((c) => c.code === "C3")).toMatchObject({ key: K("bna:29-30"), field: K("bna:29-30/side:left") });
   });
 
   it("reads Canons and projects written with one-sided anchors and older Circuit IDs in the current form", () => {
     // a Canon stored before side became a facet: key bna:29, Circuit ID A44d@L
     const older = canonWith(coarse());
+    const oldKey = (k: string) => (k === K(K("bna:29-30/side:left")) ? "bna:29" : k === K(K("bna:75-76/side:left")) ? "bna:75" : k);
     for (const c of older.circuits) {
-      c.key = c.key.replace(/^bna:(\d+)-\d+\/side:left$/, "bna:$1");
+      c.key = oldKey(c.key);
       c.descriptor = c.descriptor.replace(/^BNA:(\d+)-\d+\/side:left$/, "BNA:$1");
       c.circuitId = c.circuitId.replace("(left)", "@L");
     }
@@ -198,7 +202,7 @@ describe("diffCanon: conflict rules", () => {
       c.senderCircuitId = "A44d@L";
       c.receiverCircuitId = "A22c@L";
     }
-    for (const r of older.roles) for (const u of r.ucRoles) u.key = u.key.replace(/^bna:(\d+)-\d+\/side:left$/, "bna:$1");
+    for (const r of older.roles) for (const u of r.ucRoles) u.key = oldKey(u.key);
     expect(older.circuits.map((c) => [c.key, c.circuitId])).toEqual([
       ["bna:29", "A44d@L"],
       ["bna:75", "A22c@L"],
@@ -207,21 +211,21 @@ describe("diffCanon: conflict rules", () => {
     const d = diffCanon(older, coarse());
     expect(d.conflicts).toEqual([]);
     expect(d.items.filter((i) => i.change === "added")).toEqual([]);
-    expect(d.items.find((i) => i.key === "bna:29-30/side:left")).toMatchObject({ change: "changed", fields: [{ field: "circuitId", from: "A44d@L", to: "A44d(left)" }] });
+    expect(d.items.find((i) => i.key === K("bna:29-30/side:left"))).toMatchObject({ change: "changed", fields: [{ field: "circuitId", from: "A44d@L", to: "A44d(left)" }] });
     const next = mergeCanon(older, coarse(), d, {}, 2, "t2");
     expect(next.circuits.map((c) => [c.key, c.circuitId])).toEqual([
-      ["bna:29-30/side:left", "A44d(left)"],
-      ["bna:75-76/side:left", "A22c(left)"],
+      [K("bna:29-30/side:left"), "A44d(left)"],
+      [K("bna:75-76/side:left"), "A22c(left)"],
     ]);
-    expect(next.connections.map((c) => c.key)).toEqual(["bna:29-30/side:left|bna:75-76/side:left|[Catani, 2005]"]);
+    expect(next.connections.map((c) => c.key)).toEqual([K("bna:29-30/side:left|bna:75-76/side:left|[Catani, 2005]")]);
 
     // a project that still has the old forms enters the Canon in the current form
     const oldProject = canonFromProject("u7m2q9xa-4", 1, files([{ id: "A44d@L", d: "BNA:29", names: "A44d(left)" }, { id: "A22c@L", d: "BNA:75", names: "A22c(left)" }], [{ s: "A44d@L", r: "A22c@L", ref: "[Catani, 2005]" }]));
     expect(oldProject.circuits.map((c) => [c.key, c.circuitId])).toEqual([
-      ["bna:29-30/side:left", "A44d(left)"],
-      ["bna:75-76/side:left", "A22c(left)"],
+      [K("bna:29-30/side:left"), "A44d(left)"],
+      [K("bna:75-76/side:left"), "A22c(left)"],
     ]);
-    expect(oldProject.connections[0]).toMatchObject({ senderCircuitId: "A44d(left)", sender: "bna:29-30/side:left" });
+    expect(oldProject.connections[0]).toMatchObject({ senderCircuitId: "A44d(left)", sender: K("bna:29-30/side:left") });
     expect(diffCanon(canonWith(coarse()), oldProject).conflicts).toEqual([]);
   });
 
@@ -319,8 +323,8 @@ describe("composeSeeds", () => {
     const c1 = pending.steps[1].blocking.find((c) => c.code === "C1")!;
     const won = composeSeeds("c", "t", [fine(), coarse()], { [c1.id]: "canon" }, {});
     expect(won.steps[1].outcome).toBe("merged");
-    expect(won.snapshot.circuits.find((c) => c.key === "bna:29-30/side:left")!.status).toBe("collection");
-    expect(won.snapshot.connections.find((c) => c.sender === "bna:29-30/side:left")!.state).toBe("flagged");
+    expect(won.snapshot.circuits.find((c) => c.key === K("bna:29-30/side:left"))!.status).toBe("collection");
+    expect(won.snapshot.connections.find((c) => c.sender === K("bna:29-30/side:left"))!.state).toBe("flagged");
     expect(won.snapshot.roles.map((r) => r.projectId)).toEqual(["u7m2q9xa-1", "u7m2q9xa-3"]);
   });
 });

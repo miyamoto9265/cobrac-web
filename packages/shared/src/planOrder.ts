@@ -37,7 +37,9 @@ export const MAX_ROW_ANCHORS = 40;
  */
 export function normalizePlanAnchor(text: unknown): string[] | null {
   if (typeof text !== "string") return null;
-  const head = text.trim().split("/")[0];
+  const t = text.trim();
+  // only the anchors: before the first `/` (older syntax) or the parts without `~` (Circuit ID, 2026-12-11)
+  const head = /^(?:HOMBA|BNAG?):/i.test(t) ? t.split("/")[0] : t.split(".").filter((p) => !p.includes("~")).join(".");
   if (!head) return null;
   const r = parseUcDescriptor(head);
   if ("errors" in r) return null;
@@ -71,8 +73,9 @@ export function planAnchors(list: unknown): { anchors: string[]; dropped: number
 
 /** The anchors a finished project actually used: those of every UC and Collection descriptor in its uc.json. */
 export function anchorsOfUcJson(ucJson: unknown): string[] {
-  const doc = (ucJson ?? {}) as { ucs?: { descriptor?: unknown }[]; collections?: { descriptor?: unknown }[] };
-  const descriptors = [...(Array.isArray(doc.ucs) ? doc.ucs : []), ...(Array.isArray(doc.collections) ? doc.collections : [])].map((u) => u?.descriptor);
+  const doc = (ucJson ?? {}) as { ucs?: { descriptor?: unknown; circuitId?: unknown }[]; collections?: { descriptor?: unknown; circuitId?: unknown }[] };
+  // older uc.json: the descriptor next to the short ID; from 2026-12-11 the Circuit ID is the descriptor
+  const descriptors = [...(Array.isArray(doc.ucs) ? doc.ucs : []), ...(Array.isArray(doc.collections) ? doc.collections : [])].map((u) => u?.descriptor || u?.circuitId);
   return planAnchors(descriptors.filter((d) => typeof d === "string" && d.trim())).anchors;
 }
 

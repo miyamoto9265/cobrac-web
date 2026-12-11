@@ -33,6 +33,7 @@
  */
 import { DecryptCommand, KMSClient } from "@aws-sdk/client-kms";
 import type {
+  CircuitIdRules,
   EvidenceSettings,
   StepState,
   TokenUsage,
@@ -78,6 +79,8 @@ export const runState: {
   research: boolean;
   /** The project's harness rule set (0: created before the ROI rules) */
   harnessRules: number;
+  /** The project's Circuit ID rules ("descriptor": the Circuit ID is the descriptor; absent: the older short IDs) */
+  circuitIdRules: CircuitIdRules | undefined;
   /** The project's evidence mode, hypothesis scopes and share limit (strict unless the project allows hypotheses) */
   evidence: EvidenceSettings;
   resolvedModel: string | null;
@@ -94,6 +97,7 @@ export const runState: {
   planNote: "",
   research: false,
   harnessRules: 0,
+  circuitIdRules: undefined,
   evidence: evidenceSettingsOf(null),
   resolvedModel: null,
   resolvedEffort: null,

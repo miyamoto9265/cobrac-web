@@ -175,9 +175,9 @@ describe("push and pull requests", () => {
 
     expect(await json(call(A, "POST", `${C()}/pulls/2/approve`, { choices: { [c1.id]: "incoming", [c7.id]: "canon" } }))).toEqual({ revision: 2 });
     const snap = await json<CanonSnapshot>(call(A, "GET", `${C()}/revisions/2`));
-    expect(snap.circuits.find((c) => c.key === "bna:29-30/side:left")!.status).toBe("collection");
-    expect(snap.circuits.find((c) => c.key === "bna:75-76/side:left")!.transmitter).toBe("Glutamate");
-    expect(snap.connections.find((c) => c.sender === "bna:29-30/side:left")!.state).toBe("flagged");
+    expect(snap.circuits.find((c) => c.key === "bna_29_30.side~left")!.status).toBe("collection");
+    expect(snap.circuits.find((c) => c.key === "bna_75_76.side~left")!.transmitter).toBe("Glutamate");
+    expect(snap.connections.find((c) => c.sender === "bna_29_30.side~left")!.state).toBe("flagged");
   });
 
   it("re-judges a PR against the current head at approval", async () => {
@@ -239,7 +239,7 @@ describe("Canon → Canon pull requests", () => {
 
     expect(await json(call(B, "POST", `/canons/${bc.canonId}/pulls/${pr.prNo}/approve`, {}))).toEqual({ revision: 1 });
     const snap = await json<CanonSnapshot>(call(B, "GET", `/canons/${bc.canonId}/revisions/1`));
-    const col = snap.circuits.find((c) => c.key === "bna:29-30/side:left")!;
+    const col = snap.circuits.find((c) => c.key === "bna_29_30.side~left")!;
     expect(col.origin).toMatchObject({ projectId: "u7m2q9xa-2", via: `${canon.canonId}@1`, pr: 1 });
     expect(snap.roles.map((r) => r.projectId)).toEqual(["u7m2q9xa-2"]);
 

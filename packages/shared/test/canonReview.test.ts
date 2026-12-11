@@ -14,7 +14,11 @@ import {
   reviewGraph,
   type CanonIncoming,
   type CanonSnapshot,
+  normalizeUcDescriptor,
 } from "../src/index.js";
+
+/** A circuit key (or connection key) written in the older descriptor form, in the current form. */
+const K = (s: string) => s.split("|").map((p) => (/^(homba|bna|bnag):/.test(p) ? normalizeUcDescriptor(p) : p)).join("|");
 
 interface Uc {
   id: string;
@@ -105,7 +109,7 @@ describe("canonReviewChecks", () => {
     const inc = canonFromProject("u7m2q9xa-3", 1, files([A44IT, A44PT, A22], [{ s: A44IT.id, r: A22.id }], [{ id: A44.id, d: A44.d, subs: [A44IT.id, A44PT.id] }]));
     const r = review(base, inc);
     const c1 = r.report.checks.find((c) => c.code === "C1")!;
-    expect(c1).toMatchObject({ group: "duplicates", severity: "error", master: "cobrac:canon-status", item: "circuit:bna:29-30/side:left", conflictId: "C1:circuit:bna:29-30/side:left:status" });
+    expect(c1).toMatchObject({ group: "duplicates", severity: "error", master: "cobrac:canon-status", item: "circuit:bna_29_30.side~left", conflictId: "C1:circuit:bna_29_30.side~left:status" });
     expect(r.report.counts.duplicates.error).toBeGreaterThan(0);
     // the coarse Canon connection now ends on a Collection: the other project is affected
     expect(r.report.checks.find((c) => c.code === "impact")).toMatchObject({ incoming: "u7m2q9xa-1", severity: "warning" });
@@ -116,7 +120,7 @@ describe("canonReviewChecks", () => {
     const r = review(base, canonFromProject("u7m2q9xa-2", 1, files([A44, A22], [{ s: A44.id, r: A22.id }])));
     const rev = r.report.checks.find((c) => c.code === "reverse")!;
     expect(rev).toMatchObject({ group: "edges", severity: "warning", canon: "A22c(left) → A44d(left)", incoming: "A44d(left) → A22c(left)" });
-    expect(rev.related).toEqual(["connection:bna:75-76/side:left|bna:29-30/side:left|[Catani, 2005]"]);
+    expect(rev.related).toEqual(["connection:bna_75_76.side~left|bna_29_30.side~left|[Catani, 2005]"]);
   });
 
   it("flags opposite signs on the same sender and receiver", () => {
@@ -155,9 +159,9 @@ describe("canonReviewChecks", () => {
     const twin = { id: "A45c(left)", d: "BNA:33-34/side:left", names: "left caudal area 22" };
     const inc = canonFromProject("u7m2q9xa-2", 1, files([A44IT, A44PT, A44L6, twin], [], [{ id: A44.id, d: A44.d, subs: [A44IT.id, A44PT.id, A44L6.id] }]));
     const r = review(base, inc);
-    const near = r.report.checks.find((c) => c.code === "same-anchor" && c.item === "circuit:bna:29-30/lay:l6/cell:ct/side:left")!;
-    expect(near.related).toEqual(expect.arrayContaining(["circuit:bna:29-30/lay:l3/cell:it/side:left", "circuit:bna:29-30/lay:l5/cell:pt/side:left"]));
-    expect(r.report.checks.find((c) => c.code === "same-name")).toMatchObject({ related: ["circuit:bna:75-76/side:left"], severity: "warning" });
+    const near = r.report.checks.find((c) => c.code === "same-anchor" && c.item === "circuit:bna_29_30.layer~l6.celltype~ct.side~left")!;
+    expect(near.related).toEqual(expect.arrayContaining(["circuit:bna_29_30.layer~l3.celltype~it.side~left", "circuit:bna_29_30.layer~l5.celltype~pt.side~left"]));
+    expect(r.report.checks.find((c) => c.code === "same-name")).toMatchObject({ related: ["circuit:bna_75_76.side~left"], severity: "warning" });
   });
 
   it("reports provenance: base behind the head, newer source revision, dropped items", () => {
@@ -177,8 +181,8 @@ describe("reviewEntries / reviewGraph", () => {
     const inc = canonFromProject("u7m2q9xa-1", 2, files([{ ...A44, tx: "Glutamate; GABA" }, A22], []));
     const diff = diffCanon(base, inc);
     const e = reviewEntries(base, inc, diff);
-    expect(e["circuit:bna:29-30/side:left"].canon!.transmitter).toBe("Glutamate");
-    expect(e["circuit:bna:29-30/side:left"].incoming!.transmitter).toBe("Glutamate; GABA");
+    expect(e["circuit:bna_29_30.side~left"].canon!.transmitter).toBe("Glutamate");
+    expect(e["circuit:bna_29_30.side~left"].incoming!.transmitter).toBe("Glutamate; GABA");
     const dropped = Object.entries(e).find(([id]) => id.startsWith("connection:"))![1];
     expect(dropped.incoming).toBeNull();
     expect(dropped.canon!.sender).toBe("A44d(left)");
@@ -194,8 +198,8 @@ describe("reviewEntries / reviewGraph", () => {
       ["A45c(left)", "context"],
     ]);
     const byPair = Object.fromEntries(g.edges.map((e) => [e.id, [e.change, e.inCanon]]));
-    expect(byPair["bna:29-30/side:left|bna:75-76/side:left"]).toEqual(["added", false]);
-    expect(byPair["bna:33-34/side:left|bna:75-76/side:left"]).toEqual(["context", true]);
+    expect(byPair[K("bna_29_30.side~left|bna_75_76.side~left")]).toEqual(["added", false]);
+    expect(byPair[K("bna_33_34.side~left|bna_75_76.side~left")]).toEqual(["context", true]);
     expect(parseReviewItemId("connection:a|b|[X, 2000]")).toEqual({ kind: "connection", key: "a|b|[X, 2000]" });
     expect(parseReviewItemId("nope:x")).toBeNull();
   });

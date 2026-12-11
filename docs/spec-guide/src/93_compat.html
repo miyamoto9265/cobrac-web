@@ -26,6 +26,7 @@
     <tr><td>BRA の値の規則</td><td>v0.10.0</td><td>CSV 形式 <code>CoBRAC-v1-0</code> → <code>CoBRAC-v1-1</code></td><td>次のフォローアップのときに新しい規則で検査し、エージェントに直させる</td><td>C.3</td></tr>
     <tr><td>エラーコードを WBAI の Master に合わせる</td><td>v0.17.0</td><td>Master のコードと <code>cobrac:</code> のコード</td><td>チェッカーが古い番号を <code>appendixD</code> として残す</td><td>C.3</td></tr>
     <tr><td>Circuit ID と Descriptor の形（左右を <code>side</code> に、区切りを <code>.</code> に）</td><td>v0.17.0</td><td>—</td><td>古い形も読み、次のフォローアップで書き直しを求める</td><td>C.2</td></tr>
+    <tr><td>Circuit ID を記述子に（UC Descriptor をなくし、短い名前はラベルに）</td><td>v0.61.0</td><td><code>circuitIdRules: "descriptor"</code>、CSV 形式 <code>CoBRAC-v1-2</code></td><td>印のないプロジェクトは UC Descriptor と短い Circuit ID のまま検査・出力する。Canon では現在の形にして比べる</td><td>C.2</td></tr>
     <tr><td>使用量の数え方の修正</td><td>v0.17.1</td><td>ジョブの開始時刻</td><td>2026-11-11 に DB の値を補正した</td><td>C.7</td></tr>
     <tr><td>デフォルトの API キー</td><td>v0.19.0</td><td>ジョブの <code>keySource</code></td><td>値がなければ自分のキーで動いたものとみなす</td><td>C.6</td></tr>
     <tr><td>SABRA の境界（BNA は新皮質だけ）</td><td>v0.24.0</td><td><code>sabraBoundary: "neocortex"</code></td><td>皮質下の BNA のアンカーのまま検査を通る</td><td>C.2</td></tr>
@@ -41,7 +42,25 @@
 <p class="src">典拠：<code>packages/shared/src/harness.ts</code>（<code>HARNESS_RULES = 3</code>）、<code>packages/shared/src/types.ts</code>、<code>packages/shared/src/braVersion.ts</code>、<code>CHANGELOG.md</code>（0.8.0〜0.37.0）</p>
 
 <h2 id="sc-2">C.2 命名</h2>
-<h3>古い形の Descriptor と Circuit ID</h3>
+<h3>UC Descriptor を持つプロジェクト</h3>
+<p>2026-12-11 の変更で、アンカーと facet を並べた記述子そのものが Circuit ID になりました（第 2 部）。それより前のプロジェクトは、記述子を UC Descriptor として別に持ち、短い名前（<code>NACs(DRD1+)</code>）を Circuit ID にしています。新しいプロジェクトは作成時に <code>circuitIdRules: "descriptor"</code> を持ち、この印のないプロジェクトは次のように扱います。</p>
+<ul>
+  <li><b>検査と指示</b>：UC Descriptor と短い Circuit ID の規則のまま検査します。HCD の段階の指示にも、その規則の節（<code>HCD_naming_legacy.md</code>）を付けます。保存済みのデータは書き換えません。</li>
+  <li><b>出力</b>：<code>Circuits.csv</code> は <code>CoBRAC-v1-1</code> の形（UC Descriptor の列があり、Names は正式名と同義語）のままです。公式テンプレートでは、Comments に <code>UC Descriptor: …</code> の行を付けます。</li>
+  <li><b>複製</b>：公開プロジェクトの複製は、元のプロジェクトの印を引き継ぎます。</li>
+  <li><b>Canon</b>：UC Descriptor を現在の形の Circuit ID に直してから比べます。新しいプロジェクトと古いプロジェクトの同じ集団は、同じ Canon のキーになります。</li>
+</ul>
+<table class="compact">
+  <thead><tr><th>UC Descriptor</th><th>Circuit ID（現在の形）</th></tr></thead>
+  <tbody>
+    <tr><td><code>HOMBA:12261/nt:DA/out:HOMBA:10339</code></td><td><code>HOMBA_12261.transmitter~DA.out~HOMBA_10339</code></td></tr>
+    <tr><td><code>BNA:57-58/lay:L5/cell:pt/side:left</code></td><td><code>BNA_57_58.layer~L5.celltype~pt.side~left</code></td></tr>
+    <tr><td><code>HOMBA:10341/mol:DRD1+,DRD2-</code></td><td><code>HOMBA_10341.marker~DRD1_pos.marker~DRD2_neg</code></td></tr>
+    <tr><td><code>BNA:63-64&amp;HOMBA:12261</code></td><td><code>BNA_63_64.HOMBA_12261</code></td></tr>
+  </tbody>
+</table>
+<p>軸の名前は <code>lay</code> → <code>layer</code>、<code>cell</code> → <code>celltype</code>、<code>nt</code> → <code>transmitter</code>、<code>mol</code> → <code>marker</code> に変わりました。極性の <code>+</code> <code>-</code> <code>~hi</code> <code>~lo</code> は <code>_pos</code> <code>_neg</code> <code>_hi</code> <code>_lo</code> になります。<code>resp</code> の軸はなくなったため、読み替えのときに落とします。古いプロジェクトで <code>resp</code> だけが違う 2 つの UC は、Canon では同じキーになります。</p>
+<h3>v0.17.0 より前の形の Descriptor と Circuit ID</h3>
 <p>v0.16 までは、左右をアンカーで表していました。片側の BNA 領域は単一のラベルで書き（<code>BNA:57</code> が左の A4ul）、DHBA 側や BNA の群は <code>@L</code> / <code>@R</code> を付けました（<code>BNAG:FuG@L</code>）。Circuit ID も <code>A4ul@L</code> の形で、括弧の中の区切りは <code>,</code>、投射は <code>out:</code> と書いていました。v0.17.0 からは、左右を facet <code>side</code> で表し、区切りを <code>.</code>、投射を <code>out-</code> と書きます（2.8）。たとえば <code>MVOcC(V1,L4Ca)</code> は <code>MVOcC(V1.L4Ca)</code> に、<code>Amyg(BL,out:CEN)</code> は <code>Amyg(BL.out-CEN)</code> になりました。</p>
 <p>v0.16 までに作ったプロジェクトと Canon には、古い形の Descriptor と Circuit ID が残っています。<b>保存済みのデータは書き換えません。</b>読むときに現在の形へ直し、その形で比べます。</p>
 <figure data-figure="circuit-naming-legacy.ja.svg"><figcaption><b>図 C.1</b>　古い形の読み替え。検査は次のフォローアップで書き直しを求め、Canon は同じ回路・同じ ID として比べ、出力は保存された ID をそのまま出す</figcaption></figure>
@@ -57,7 +76,7 @@
 </table>
 <ul>
   <li><b>検査</b>：古いプロジェクトの次のフォローアップでは、ワーカーの検査が現在の形への書き直しを求めます。対象には、接続、Sub-Circuits、Output Semantics、<code>[U.…]</code> の参照も含みます。書き直すのはエージェントです。</li>
-  <li><b>正規化</b>：Descriptor を比べるときの正規化（2.5）は、最初に古い形を現在の形に直してから、<code>mol</code> の値の並べ替えと小文字化を行います。</li>
+  <li><b>正規化</b>：Descriptor を比べるときの正規化（2.5）は、最初に古い形を v0.17.0 の形に直し、さらに現在の形の Circuit ID にしてから、<code>marker</code> の値の並べ替えと小文字化を行います。</li>
   <li><b>出力</b>：ビューアと CSV / xlsx は、保存された ID をそのまま出します。<code>,</code> を含む古い ID は、CSV の書き出しが自動でクォートします。</li>
   <li><b>Canon</b>：古い形と現在の形を、同じ回路・同じ ID として比べます（<code>currentCanonSnapshot</code>、2.12）。<code>bna:29</code> と <code>bna:29-30/side:left</code> は同じ回路で、<code>A44d@L</code> と <code>A44d(left)</code> は同じ Circuit ID です。そのため、衝突ルール C4（Circuit ID と Descriptor の 1 対 1、5.7）にはなりません。プロジェクトが現在の形を持ち込むと PR には改名として表示され、マージ後の Canon は現在の形になります。</li>
   <li>片側の単一ラベルと逆側の <code>side</code> が混ざった Descriptor（<code>BNA:57/side:right</code>）は、読み替えずにエラーにします。</li>
@@ -105,7 +124,7 @@
 <p>FRG の基本仕様 <code>FRG.md</code> には「最大 2 UC」の制約が残っています。値 2 以上のプロジェクトでは、後ろに付く <code>FRG_gn_rules.md</code> がこの制約を置き換えます。値 0〜1 のプロジェクトでは、基本仕様の制約がそのまま効きます。</p>
 
 <h3>CSV 形式のバージョン</h3>
-<p><code>Project.csv</code> の BRA version は、v0.10.0 から <code>CoBRAC-v1-1</code> です。<code>CoBRAC-v1-0</code> からの列の変更は末尾への追加だけで、v1-0 のすべての列の位置は変わりません。追加した列は次のとおりです。</p>
+<p>UC Descriptor を持つプロジェクト（上の C.2）の <code>Project.csv</code> の BRA version は、v0.10.0 から <code>CoBRAC-v1-1</code> です。<code>CoBRAC-v1-0</code> からの列の変更は末尾への追加だけで、v1-0 のすべての列の位置は変わりません。追加した列は次のとおりです。</p>
 <ul>
   <li>References.csv：Literature type と Alternative URL。</li>
   <li>Circuits.csv：UC Descriptor の後ろの Sub-Circuits と Uniform。</li>

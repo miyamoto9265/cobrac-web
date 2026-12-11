@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import type { AutoFix, AutoFixFiles, BuildCsvOptions, JsonSchema, ReasoningEffort, CanonRunInfo, CanonSnapshot, CheckResult, CrossCheck, CrossFinding, EvidenceSettings, FrgModel, HcdModel, ProjectMeta, QuoteCheck, QuoteRequest, QuoteStatus, RefCheck, RefRow, RefStatus, ResearchCheck, ResearchOutcome, ResearchStepMetrics, ResearchSummary, RevisionCounts, SabraBoundary, SabraLookup, CheckHcdOptions } from "@cobrac/shared";
+import type { AutoFix, AutoFixFiles, BuildCsvOptions, JsonSchema, ReasoningEffort, CanonRunInfo, CanonSnapshot, CheckResult, CrossCheck, CrossFinding, EvidenceSettings, FrgModel, HcdModel, ProjectMeta, QuoteCheck, QuoteRequest, QuoteStatus, RefCheck, RefRow, RefStatus, ResearchCheck, ResearchOutcome, ResearchStepMetrics, ResearchSummary, RevisionCounts, SabraBoundary, SabraLookup, CheckHcdOptions, CircuitIdRules } from "@cobrac/shared";
 import {
   ADJUSTMENT_CODES,
   AUTO_FIX_CODES,
@@ -179,6 +179,8 @@ export interface CheckDeps {
   sabraBoundary?: SabraBoundary;
   /** The project's harness rule set (`harnessRules`; absent for projects created before it) */
   harnessRules?: number;
+  /** The project's Circuit ID rules (`circuitIdRules`; absent: the older short Circuit IDs with UC Descriptors) */
+  circuitIdRules?: CircuitIdRules;
   /**
    * The project's evidence mode, hypothesis scopes and share limit (`evidenceSettingsOf`). Absent or strict: the checks
    * reject hypotheses and nothing else changes; hypothesis: hypotheses are checked and recorded in hypotheses.json.
@@ -214,6 +216,7 @@ async function checkHcdWithRcs(paths: ProjectPaths, deps: CheckDeps) {
   const boundary: CheckHcdOptions = {
     ...(deps.sabraBoundary ? { sabraBoundary: deps.sabraBoundary, boundaryExempt: deps.canon ? canonDescriptorKeys(deps.canon.snapshot) : undefined } : {}),
     ...(deps.harnessRules ? { harnessRules: deps.harnessRules } : {}),
+    ...(deps.circuitIdRules ? { circuitIdRules: deps.circuitIdRules } : {}),
     ...(isHypothesisMode(deps.evidence) ? { evidence: hypothesisCheckOptions(paths, deps.evidence!) } : {}),
     ...(deps.evidence?.researchMode ? { researchCandidates: researchCandidateStatuses(readText(paths.research)) } : {}),
   };

@@ -145,7 +145,7 @@ describe("PR review material", () => {
     expect(d).toMatchObject({ canReview: true, canComment: true, ai: null });
     expect(d.checks!.checks.find((c) => c.code === "reverse")).toMatchObject({ group: "edges", severity: "warning" });
     expect(d.provenance).toMatchObject({ sourceKind: "project", sourceId: "u7m2q9xa-2", sourceRevision: 2, sourceAvailable: true, headRevision: 1 });
-    const added = Object.entries(d.entries).find(([id]) => id === "circuit:bna:33-34/side:left")![1];
+    const added = Object.entries(d.entries).find(([id]) => id === "circuit:bna_33_34.side~left")![1];
     expect(added).toMatchObject({ canon: null, incoming: { circuitId: "A45c(left)" } });
     expect(d.graph!.nodes.map((n) => n.label).sort()).toEqual(["A22c(left)", "A44d(left)", "A45c(left)"]);
     expect(d.events.map((e) => [e.type, e.actorName])).toEqual([["pushed", "Alice"]]);
@@ -171,7 +171,7 @@ describe("PR review material", () => {
 
 describe("comments, change requests and decisions", () => {
   it("comments on the PR or on one of its items; others cannot", async () => {
-    await json(call(A, "POST", `${C()}/pulls/2/comments`, { text: "Looks reversed", item: "connection:bna:29-30/side:left|bna:75-76/side:left|[Catani, 2005]" }));
+    await json(call(A, "POST", `${C()}/pulls/2/comments`, { text: "Looks reversed", item: "connection:bna_29_30.side~left|bna_75_76.side~left|[Catani, 2005]" }));
     await json(call(A, "POST", `${C()}/pulls/2/comments`, { text: "General" }));
     expect((await call(A, "POST", `${C()}/pulls/2/comments`, { text: "x", item: "circuit:nope" })).status).toBe(400);
     expect((await call(A, "POST", `${C()}/pulls/2/comments`, { text: "  " })).status).toBe(400);

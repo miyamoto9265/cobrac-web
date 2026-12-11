@@ -80,10 +80,10 @@ export function FrgGraphPage({ embedded = false }: { embedded?: boolean }) {
           const circuit = n.kind === "uc" ? hcdById.get(n.circuitId ?? n.id.replace(/^U\./, "")) : undefined;
           return {
             id: n.id,
-            label: n.id,
+            label: n.kind === "uc" && circuit?.label && circuit.label !== circuit.id ? `U.${circuit.label}` : n.id,
             sublabel: n.kind === "uc" ? circuit?.names || undefined : undefined,
             caption: n.kind === "uc" ? undefined : `L${n.level}`,
-            search: `${n.capability} ${circuit?.ucDescriptor ?? ""}`,
+            search: `${n.capability} ${n.id} ${circuit?.ucDescriptor ?? ""}`,
             color: KIND_STYLE[n.kind].fill,
             accent: KIND_STYLE[n.kind].accent,
             shape: n.kind === "uc" ? "pill" : "rect",

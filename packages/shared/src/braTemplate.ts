@@ -23,14 +23,14 @@ import {
 } from "./bibtex.js";
 import { roiCircuitId } from "./bra.js";
 import { parseCsv, toCsv } from "./csv.js";
-import type { RefRow } from "./harness.js";
+import { circuitsHaveDescriptorIds, type RefRow } from "./harness.js";
 import {
   normalizeDoi,
   normalizePmid,
   parseRefId,
   type RefCheck,
 } from "./references.js";
-import { parseCircuitId, parseUcDescriptor, sabraAbbr } from "./ucNaming.js";
+import { isDescriptorId, parseCircuitLabel, parseUcDescriptor, sabraAbbr } from "./ucNaming.js";
 import {
   cellFormula,
   cellText,
@@ -211,6 +211,7 @@ export function templateInputFromFiles(
 // --- CSV input -----------------------------------------------------------------------------------------------------
 
 type Table = {
+  has: (name: string) => boolean;
   get: (row: string[], ...names: string[]) => string;
   rows: string[][];
 };
@@ -220,6 +221,7 @@ function table(text: string): Table {
   const idx = new Map(header.map((h, i) => [h.trim().toLowerCase(), i]));
   return {
     rows: rows.filter((r) => r.some((c) => c.trim())),
+    has: (name) => idx.has(name.toLowerCase()),
     get: (row, ...names) => {
       for (const n of names) {
         const i = idx.get(n.toLowerCase());
@@ -290,7 +292,7 @@ type DhbaCells = {
  * graph_order plus a decimal (the manual's rule for non-DHBA circuits); BNA anchors have no DHBA hierarchy.
  */
 function dhbaCells(
-  id: string,
+  label: string,
   sourceOfId: string,
   descriptor: string,
   terms: Map<string, DhbaTerm>,
@@ -302,7 +304,7 @@ function dhbaCells(
     levels: [],
     note,
   });
-  const head = parseCircuitId(id).head;
+  const head = parseCircuitLabel(label).head;
   let anchorOnly = sourceOfId === "DHBA";
   if (descriptor) {
     const d = parseUcDescriptor(descriptor);
@@ -582,14 +584,17 @@ function templateData(
 
   // Circuits: the ROI row first (added for CSVs written before it existed)
   const roiId = roiCircuitId(input.projectId);
+  // CoBRAC-v1-2 (2026-12-11) has no UC Descriptor column: the Circuit ID is the descriptor and Names holds the label
+  const descriptorIds = circuitsHaveDescriptorIds(cirT.has("UC Descriptor"), cirT.rows.map((r) => cirT.get(r, "Circuit ID")));
   const circuitRows = cirT.rows.map((r) => ({
     id: cirT.get(r, "Circuit ID"),
+    label: descriptorIds ? cirT.get(r, "Names") || cirT.get(r, "Circuit ID") : cirT.get(r, "Circuit ID"),
     source: cirT.get(r, "Source of ID"),
     names: cirT.get(r, "Names"),
     transmitter: cirT.get(r, "Transmitter"),
     modulation: cirT.get(r, "Modulation Type"),
     comments: cirT.get(r, "Comments"),
-    descriptor: cirT.get(r, "UC Descriptor"),
+    descriptor: descriptorIds ? (isDescriptorId(cirT.get(r, "Circuit ID")) ? cirT.get(r, "Circuit ID") : "") : cirT.get(r, "UC Descriptor"),
     subCircuits: splitList(cirT.get(r, "Sub-Circuits")),
     uniform: cirT.get(r, "Uniform").toUpperCase() !== "FALSE",
   }));
@@ -602,6 +607,7 @@ function templateData(
       .map((r) => frgT.get(r, "Circuit ID"));
     circuitRows.unshift({
       id: roiId,
+      label: roiId,
       source: "collection",
       names: input.roi ?? "",
       transmitter: "",
@@ -720,7 +726,7 @@ function templateData(
     const sourceOfId = source.startsWith("[") ? `[${tRef(source)}]` : source;
     const d = c.id.startsWith("ROI_")
       ? { graphOrder: null, name: "", levels: [] as string[] }
-      : dhbaCells(c.id, source, c.descriptor, dhba, seq);
+      : dhbaCells(c.label, source, c.descriptor, dhba, seq);
     if (d.note === "BNA") bnaRows++;
     else if (d.note)
       notes.push(`Circuits ${c.id}: no DHBA graph_order (${d.note}).`);
@@ -741,7 +747,7 @@ function templateData(
         W: c.uniform ? c.modulation : "",
         AA: [
           cite(c.comments),
-          c.descriptor ? `UC Descriptor: ${c.descriptor}` : "",
+          !descriptorIds && c.descriptor ? `UC Descriptor: ${c.descriptor}` : "",
         ]
           .filter(Boolean)
           .join("\n"),

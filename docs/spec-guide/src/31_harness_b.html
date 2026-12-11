@@ -257,7 +257,7 @@
     <tr><td>QC-03-03 / QC-08-01</td><td>英語でない値</td><td>実行中のモデルを推論の少ない設定で別に呼び、英語に訳す。訳しても英語でない値は返す</td></tr>
     <tr><td>QC-03-09</td><td>Names が SABRA の正式名で始まらない</td><td>RCS の正式名を先頭に置く</td></tr>
     <tr><td>QC-03-10</td><td>アンカーだけの UC の Source of ID が違う</td><td>HOMBA のアンカー 1 つなら <code>DHBA</code>、BNA のアンカーだけなら <code>BNA</code> にする。そこにあった Reference ID は Comments に移す</td></tr>
-    <tr><td>QC-03-11</td><td>UC Descriptor のファセットの値に使えない文字がある</td><td><code>_</code>・空白・括弧などをハイフンにする（<code>part:oculomotor_region</code> → <code>part:oculomotor-region</code>）。直しても文法に合わなければ返す</td></tr>
+    <tr><td>QC-03-11</td><td>UC Descriptor（古いプロジェクト）のファセットの値に使えない文字がある</td><td><code>_</code>・空白・括弧などをハイフンにする（<code>part:oculomotor_region</code> → <code>part:oculomotor-region</code>）。直しても文法に合わなければ返す。Circuit ID はほかのファイルから参照されるので自動では直さず、エージェントに返す</td></tr>
     <tr><td>QC-03-17 / QC-03-26</td><td>Transmitter・Modulation Type・Taxon・Measurement method が BRA の値と違う</td><td>大文字・小文字や記号の違い、決まった言い換え（<code>glutamatergic</code>、<code>rats</code> など）なら BRA の値にする</td></tr>
     <tr><td>QC-03-23</td><td>引用がページや節の表記で始まる</td><td>表記を外す。残りが 10 語未満なら返す</td></tr>
     <tr><td>QC-03-24</td><td>図番号の形が違う</td><td>図番号を見つけて <code>Fig. 3B</code> の形にする</td></tr>

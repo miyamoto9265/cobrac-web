@@ -6,7 +6,7 @@ The article follows the format of the CoBRAC documentation articles (the harness
 
 ## Language
 
-Write the article in **{LANG}**. This file is not a core artifact, so the "every artifact in English" rule of AGENTS.md does not apply to it. Keep Circuit IDs (`VTA`, `NACs(DRD1+)`), GN IDs (`R.value-learning`), UC Descriptors and Reference IDs verbatim; wrap IDs in backticks. Give the English term in parentheses the first time a technical term appears, when that helps the reader.
+Write the article in **{LANG}**. This file is not a core artifact, so the "every artifact in English" rule of AGENTS.md does not apply to it. Keep Circuit IDs (`HOMBA_12261`, `HOMBA_10341.marker~DRD1_pos`; in older projects `VTA`, `NACs(DRD1+)`), their short labels, GN IDs (`R.value-learning`), UC Descriptors and Reference IDs verbatim; wrap IDs in backticks. Give the English term in parentheses the first time a technical term appears, when that helps the reader.
 
 ## Sources
 

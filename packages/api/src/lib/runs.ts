@@ -167,6 +167,7 @@ export async function createProject(u: UserRecord, input: NewProject): Promise<P
     reasoningEffort,
     researchMode,
     sabraBoundary: "neocortex",
+    circuitIdRules: "descriptor",
     harnessRules: input.harnessRules ?? HARNESS_RULES,
     ...(input.hypothesis ? hypothesisCreateFields(input.hypothesis, jobId, now) : {}),
     ...(input.plan ? { planId: input.plan.planId } : {}),
