@@ -1,4 +1,4 @@
-// Circuit naming figures (UC Descriptor, facets and Circuit ID), embedded in part 2 of the specification PDF
+// Circuit naming figures (anchors, facets, Circuit ID and label), embedded in part 2 of the specification PDF
 // (docs/spec-guide/src/20_naming.html; the legacy figure goes in 93_compat.html). Rendered by docs-figures.mjs.
 import { C, NW, arrow, box, header, pill, svg, text } from "./docs-figures-lib.mjs";
 
@@ -10,9 +10,9 @@ const S = {
   ja: {
     overview: {
       title: "回路の名前：プロジェクトごとの自由な名前から、SABRA に基づく記述子へ",
-      desc: "0.7.0 より前は、プロジェクトごとにエージェントが自由な名前を付けていた。同じ側坐核 shell の DRD1 陽性集団でも、プロジェクト A は NAc_shell_D1、プロジェクト B は NACs-DRD1 と書くことがあり、名前から同じ集団かどうかを判定できず、アトラスとの対応もなかった。0.7.0 以降は、どのプロジェクトも RCS で SABRA の単位（アンカー）を引き、細かい性質をファセットとして足して UC Descriptor HOMBA:10341/mol:DRD1+ を作る。Circuit ID NACs(DRD1+) はその人が読む別名で、記述子が同じなら同じ UC として扱える。",
+      desc: "0.7.0 より前は、プロジェクトごとにエージェントが自由な名前を付けていた。同じ側坐核 shell の DRD1 陽性集団でも、プロジェクト A は NAc_shell_D1、プロジェクト B は NACs-DRD1 と書くことがあり、名前から同じ集団かどうかを判定できず、アトラスとの対応もなかった。現在は、どのプロジェクトも RCS で SABRA の単位（アンカー）を引き、細かい性質をファセットとして足して Circuit ID HOMBA_10341.marker~DRD1_pos を作る。ラベル NACs(DRD1+) はグラフなどに使う短い名前で、Circuit ID が同じなら同じ UC として扱える。",
       beforeHead: "0.7.0 より前：プロジェクトごとの自由な名前",
-      afterHead: "0.7.0 以降：SABRA のアンカー + ファセット",
+      afterHead: "現在：SABRA のアンカー + ファセット",
       projA: "プロジェクト A",
       projB: "プロジェクト B",
       namesA: ["`NAc_shell_D1`、`L-DLPFC`、`CA3-Pyr`"],
@@ -20,9 +20,9 @@ const S = {
       example: "（名前は説明のための例）",
       bad: { title: "同じ集団かどうかを名前から判定できない", lines: ["アトラスとの対応もない"] },
       rcs: ["RCS で SABRA の", "単位を引く"],
-      descriptor: { title: "UC Descriptor（機械のキー）", lines: ["`HOMBA:10341/mol:DRD1+`"] },
-      circuit: { title: "Circuit ID（人が読む別名）", lines: ["`NACs(DRD1+)`"] },
-      same: "記述子が同じなら、どのプロジェクトでも同じ UC",
+      descriptor: { title: "Circuit ID（BRA の ID）", lines: ["`HOMBA_10341.marker~DRD1_pos`"] },
+      circuit: { title: "ラベル（グラフに使う短い名前）", lines: ["`NACs(DRD1+)`"] },
+      same: "Circuit ID が同じなら、どのプロジェクトでも同じ UC",
     },
     legacy: {
       title: "旧い形の読み替え（v0.17.0）",
@@ -48,29 +48,29 @@ const S = {
       ],
     },
     canon: {
-      title: "Canon は UC Descriptor をキーにする",
-      desc: "プロジェクトの uc.json は Circuit ID と UC Descriptor を持つ。push や PR のとき、Canon は記述子を正規化した形（現在の形、mol の値の並べ替え、小文字化）をキーにして回路を照合し、エントリに Circuit ID、正式名、Uniform / Collection、Sub-Circuits を持つ。照合の結果、Circuit ID と記述子が 1 対 1 でない（C4）、同じ記述子で Uniform と Collection が違う（C1）、Uniform の回路と同じアンカーのより細かい回路が並ぶ（C3）、正式名が違う（C6）ときは、生成時には修正ターンでエージェントに戻す。旧い形のキーと ID は現在の形にして比べる。",
-      project: { title: "プロジェクトの `uc.json`", lines: ["Circuit ID `A4ul(left)`", "記述子 `BNA:57-58/side:left`"] },
-      key: { title: "Canon のキー", lines: ["正規化した記述子", "`bna:57-58/side:left`"] },
-      entry: { title: "Canon のエントリ", lines: ["Circuit ID・正式名", "Uniform/Collection・Sub-Circuits"] },
+      title: "Canon は Circuit ID をキーにする",
+      desc: "プロジェクトの uc.json は Circuit ID とラベルを持つ。push や PR のとき、Canon は Circuit ID を正規化した形（アンカーと marker の値の並べ替え、小文字化）をキーにして回路を照合し、エントリにラベル、正式名、Uniform / Collection、Sub-Circuits を持つ。照合の結果、Circuit ID とラベルが 1 対 1 でない（C4）、同じ Circuit ID で Uniform と Collection が違う（C1）、Uniform の回路と同じアンカーのより細かい回路が並ぶ（C3）、正式名が違う（C6）ときは、生成時には修正ターンでエージェントに戻す。古いプロジェクトの UC Descriptor も現在の形の Circuit ID にして比べる。",
+      project: { title: "プロジェクトの `uc.json`", lines: ["Circuit ID `BNA_57_58.side~left`", "ラベル `A4ul(left)`"] },
+      key: { title: "Canon のキー", lines: ["正規化した Circuit ID", "`bna_57_58.side~left`"] },
+      entry: { title: "Canon のエントリ", lines: ["ラベル・正式名", "Uniform/Collection・Sub-Circuits"] },
       push: "push / PR",
       match: "照合",
       checksHead: "キーで照合して見る主な衝突（生成時は修正ターンで戻す）",
       checks: [
-        { title: "C4", lines: ["Circuit ID と記述子が", "1 対 1 でない"] },
-        { title: "C1", lines: ["同じ記述子で Uniform と", "Collection が違う"] },
+        { title: "C4", lines: ["Circuit ID とラベルが", "1 対 1 でない"] },
+        { title: "C1", lines: ["同じ ID で Uniform と", "Collection が違う"] },
         { title: "C3", lines: ["Uniform の回路の隣に", "より細かい回路がある"] },
         { title: "C6", lines: ["正式名（`names` の", "先頭）が違う"] },
       ],
-      legacy: "旧い形（`bna:29`、`A44d@L`）は現在の形にして比べ、違いは PR に改名として出る",
+      legacy: "古い形（`HOMBA:12261/nt:DA`、`bna:29`）は現在の形にして比べ、違いは PR に改名として出る",
     },
   },
   en: {
     overview: {
       title: "Circuit names: from free names per project to descriptors based on SABRA",
-      desc: "Before 0.7.0 the agent gave circuits free names in each project. The same DRD1-positive population of the nucleus accumbens shell might be NAc_shell_D1 in project A and NACs-DRD1 in project B, so the names could not tell whether two projects meant the same population, and they had no link to an atlas. Since 0.7.0 every project looks up the SABRA unit (the anchor) with RCS and adds the finer properties as facets, giving the UC Descriptor HOMBA:10341/mol:DRD1+. The Circuit ID NACs(DRD1+) is its human-readable alias; the same descriptor means the same UC.",
+      desc: "Before 0.7.0 the agent gave circuits free names in each project. The same DRD1-positive population of the nucleus accumbens shell might be NAc_shell_D1 in project A and NACs-DRD1 in project B, so the names could not tell whether two projects meant the same population, and they had no link to an atlas. Now every project looks up the SABRA unit (the anchor) with RCS and adds the finer properties as facets, giving the Circuit ID HOMBA_10341.marker~DRD1_pos. The label NACs(DRD1+) is a short name for graphs; the same Circuit ID means the same UC.",
       beforeHead: "Before 0.7.0: free names per project",
-      afterHead: "Since 0.7.0: SABRA anchor + facets",
+      afterHead: "Now: SABRA anchor + facets",
       projA: "Project A",
       projB: "Project B",
       namesA: ["`NAc_shell_D1`, `L-DLPFC`, `CA3-Pyr`"],
@@ -78,9 +78,9 @@ const S = {
       example: "(names are illustrative)",
       bad: { title: "Names cannot tell if it is the same population", lines: ["and they have no link to an atlas"] },
       rcs: ["look up the SABRA", "unit with RCS"],
-      descriptor: { title: "UC Descriptor (machine key)", lines: ["`HOMBA:10341/mol:DRD1+`"] },
-      circuit: { title: "Circuit ID (human-readable alias)", lines: ["`NACs(DRD1+)`"] },
-      same: "The same descriptor is the same UC in every project",
+      descriptor: { title: "Circuit ID (the BRA ID)", lines: ["`HOMBA_10341.marker~DRD1_pos`"] },
+      circuit: { title: "Label (short name for graphs)", lines: ["`NACs(DRD1+)`"] },
+      same: "The same Circuit ID is the same UC in every project",
     },
     legacy: {
       title: "Reading older forms (v0.17.0)",
@@ -106,21 +106,21 @@ const S = {
       ],
     },
     canon: {
-      title: "A Canon is keyed by the UC Descriptor",
-      desc: "A project's uc.json has the Circuit ID and the UC Descriptor. On a push or pull request the Canon matches circuits by the normalized descriptor (current form, mol values sorted, lower case) and keeps the Circuit ID, official name, Uniform / Collection and Sub-Circuits in the entry. When the Circuit ID and the descriptor are not one-to-one (C4), the same descriptor is Uniform in one place and a Collection in the other (C1), a Uniform circuit has a finer circuit of the same anchor beside it (C3) or the official names differ (C6), generation sends the problem back to the agent in a fix turn. Older keys and IDs are compared in their current form.",
-      project: { title: "The project's `uc.json`", lines: ["Circuit ID `A4ul(left)`", "descriptor `BNA:57-58/side:left`"] },
-      key: { title: "Canon key", lines: ["normalized descriptor", "`bna:57-58/side:left`"] },
-      entry: { title: "Canon entry", lines: ["Circuit ID, official name", "Uniform/Collection, Sub-Circuits"] },
+      title: "A Canon is keyed by the Circuit ID",
+      desc: "A project's uc.json has the Circuit ID and the label. On a push or pull request the Canon matches circuits by the normalized Circuit ID (anchors and marker values sorted, lower case) and keeps the label, official name, Uniform / Collection and Sub-Circuits in the entry. When the Circuit ID and the label are not one-to-one (C4), the same Circuit ID is Uniform in one place and a Collection in the other (C1), a Uniform circuit has a finer circuit of the same anchor beside it (C3) or the official names differ (C6), generation sends the problem back to the agent in a fix turn. UC Descriptors of older projects are compared as current Circuit IDs.",
+      project: { title: "The project's `uc.json`", lines: ["Circuit ID `BNA_57_58.side~left`", "label `A4ul(left)`"] },
+      key: { title: "Canon key", lines: ["normalized Circuit ID", "`bna_57_58.side~left`"] },
+      entry: { title: "Canon entry", lines: ["label, official name", "Uniform/Collection, Sub-Circuits"] },
       push: "push / PR",
       match: "match",
       checksHead: "Main conflicts checked by the key (fixed in a fix turn)",
       checks: [
-        { title: "C4", lines: ["Circuit ID and descriptor", "are not one-to-one"] },
-        { title: "C1", lines: ["same descriptor, Uniform", "vs Collection"] },
+        { title: "C4", lines: ["Circuit ID and label", "are not one-to-one"] },
+        { title: "C1", lines: ["same ID, Uniform", "vs Collection"] },
         { title: "C3", lines: ["a finer circuit next to", "a Uniform circuit"] },
         { title: "C6", lines: ["different official name", "(first of `names`)"] },
       ],
-      legacy: "Older forms (`bna:29`, `A44d@L`) are compared in the current form; the difference shows as a rename in the PR",
+      legacy: "Older forms (`HOMBA:12261/nt:DA`) are compared in the current form; the difference shows as a rename in the PR",
     },
   },
 };

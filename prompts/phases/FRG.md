@@ -6,7 +6,7 @@ Build the FRG in `{P}/{P}_FRG/frg.json` from the TLF and the ROI-internal UCs of
 
 - Root: the TLF node. Intermediate: **GN**s, sub-functions over several levels; each is necessary for its parent and sufficiently realized by the combination of its children. Leaves: **UC**s (the HCD's ROI-internal Uniform Circuits). Collections of `uc.json` are not FRG nodes: attach their UCs.
 - A GN that holds UCs is realized by those UCs **and the connections between them**: what the GN adds to its UCs' own functions is what their interaction computes (the internal edges that its interface removes).
-- Node IDs: kebab-case, no spaces, prefix `R.` for the TLF and GNs (e.g. `R.Motor-Learning`), `U.` + Circuit ID for UCs (e.g. `U.VTA`, `U.NACs(DRD1+)`; Circuit IDs keep their own format).
+- Node IDs: kebab-case, no spaces, prefix `R.` for the TLF and GNs (e.g. `R.Motor-Learning`), `U.` + Circuit ID for UCs (e.g. `U.HOMBA_12261`, `U.HOMBA_10341.marker~DRD1_pos`; Circuit IDs keep their own format).
 - **Bottom-up candidates**: the worker reads the ROI-internal connections of the HCD and lists, at the end of this prompt and in `{P}/frg_candidates.json` (rewritten whenever the HCD changes): the **pathways** from ROI inputs to ROI outputs (a `{…}` block is a loop), the **components** of the ROI-internal graph, the **motifs** of 3-4 UCs that pairs of UCs cannot express (loops, feedforward triangles), and every connected **pair**, each with an ID (`W1`, `M1`, …). Arrows show the sign: → excitatory or unknown, ⊣ inhibitory, ⇢ modulatory.
 
 ## Steps

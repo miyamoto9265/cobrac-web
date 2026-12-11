@@ -623,7 +623,7 @@ describe("hypothesis rules (prompts/phases/HYPOTHESIS.md)", () => {
   });
 
   it("leaves the strict prompts untouched: they never mention the hypothesis rules", () => {
-    const files = ["AGENTS.md", "research_mode.md", "phases/HCD.md", "phases/FRG.md", "phases/HCD_roi_rules.md", "phases/FRG_gn_rules.md"];
+    const files = ["AGENTS.md", "research_mode.md", "phases/HCD.md", "phases/HCD_naming.md", "phases/HCD_naming_legacy.md", "phases/FRG.md", "phases/HCD_roi_rules.md", "phases/FRG_gn_rules.md"];
     for (const f of files) {
       const text = readFileSync(join(PROMPTS, f), "utf8");
       expect(text, f).not.toMatch(/HYPOTHESIS\.md|hypotheses\.json|"hypothesis"\s*:|Allow hypotheses|researchCandidate|\{(SCOPES|MAX_SHARE|RESEARCH_MODE)\}/);

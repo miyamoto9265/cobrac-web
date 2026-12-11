@@ -6,10 +6,10 @@
 // ends, C6 official name, C7 properties, C8 references, C9 connections, C12 groupings, C13 Output Semantics.
 // ---------------------------------------------------------------------------
 
-import { checkHcd, type HcdModel } from "./harness.js";
+import { checkHcd, circuitIdRulesOf, type HcdModel } from "./harness.js";
 import { DEFAULT_HYPOTHESIS_MAX_SHARE, hypothesisRecords, type EvidenceOptions, type HypothesisRecord } from "./hypothesis.js";
 import type { CanonIssue } from "./canonIssues.js";
-import { modernCircuitId, normalizeUcDescriptor, parseUcDescriptor, ucFacetValues } from "./ucNaming.js";
+import { modernCircuitLabel, normalizeUcDescriptor, parseUcDescriptor, ucAnchorKey, ucFacetValues } from "./ucNaming.js";
 
 export type CanonCircuitStatus = "uniform" | "collection";
 export type CanonEntryState = "valid" | "flagged" | "invalidated";
@@ -24,9 +24,11 @@ export interface CanonOrigin {
 }
 
 export interface CanonCircuit {
+  /** The descriptor: the Circuit ID of a project under the 2026-12-11 rules, else its UC Descriptor (older syntax) */
   descriptor: string;
-  /** Key: normalized UC Descriptor */
+  /** Key: normalized descriptor in the current form (`normalizeUcDescriptor`) */
   key: string;
+  /** Short name for people: the label (2026-12-11 rules) or the short Circuit ID of an older project */
   circuitId: string;
   names: string;
   status: CanonCircuitStatus;
@@ -206,17 +208,20 @@ function parseJson(text: string | null | undefined): unknown {
 /**
  * Converts a project's HCD / FRG files into Canon form: circuits keyed by their UC Descriptor, connections by
  * (sender, receiver, paper). UCs without a descriptor cannot be matched across projects and are skipped (listed).
- * Circuit IDs of older projects enter the Canon in their current form (`modernCircuitId`).
+ * The Canon keeps the short names (labels; the short Circuit IDs of older projects, in their current form) in
+ * `circuitId` and the descriptors in `descriptor`, so projects under either naming rule share one key.
  */
 export function canonFromProject(projectId: string, projectRevision: number, files: ProjectCanonFiles, opts: { hypotheses?: "role-layer" | "as-evidence" } = {}): CanonIncoming {
   // the hypothesis keys are read whatever the project's mode, so a marked element never reaches the shared layer
-  const r = checkHcd({ uc: files.uc, connections: files.connections, references: files.references, meta: files.meta }, { evidence: READ_HYPOTHESES });
+  const r = checkHcd({ uc: files.uc, connections: files.connections, references: files.references, meta: files.meta }, { evidence: READ_HYPOTHESES, circuitIdRules: circuitIdRulesOf(files.uc) });
   const model: HcdModel = r.model ?? { meta: null, refs: [], ucs: [], collections: [], bif: [], connections: [] };
   // "as-evidence" (the generation check of a member project): every element is compared with the Canon as before
   const kept = opts.hypotheses === "as-evidence" ? null : hypothesisSplit(model);
   const origin: CanonOrigin = { projectId, projectRevision, pr: 0 };
   const skipped: string[] = [];
 
+  const labelOf = new Map([...model.ucs, ...model.collections].map((c) => [c.id, modernCircuitLabel(c.label)]));
+  const label = (id: string) => labelOf.get(id) ?? modernCircuitLabel(id);
   const idToKey = new Map<string, string>();
   for (const u of model.ucs) if (u.descriptor) idToKey.set(u.id, normalizeUcDescriptor(u.descriptor));
   for (const c of model.collections) idToKey.set(c.id, c.descriptor ? normalizeUcDescriptor(c.descriptor) : `group:${c.id}`);
@@ -232,7 +237,7 @@ export function canonFromProject(projectId: string, projectRevision: number, fil
     (claims?.includes("population") ? roleCircuits : circuits).push({
       descriptor: u.descriptor,
       key: normalizeUcDescriptor(u.descriptor),
-      circuitId: modernCircuitId(u.id),
+      circuitId: label(u.id),
       names: u.names,
       status: "uniform",
       subCircuits: [],
@@ -255,7 +260,7 @@ export function canonFromProject(projectId: string, projectRevision: number, fil
       circuits.push({
         descriptor: c.descriptor,
         key: normalizeUcDescriptor(c.descriptor),
-        circuitId: modernCircuitId(c.id),
+        circuitId: label(c.id),
         names: c.names,
         status: "collection",
         subCircuits: [...new Set(members)].sort(),
@@ -268,7 +273,7 @@ export function canonFromProject(projectId: string, projectRevision: number, fil
         state: "valid",
       });
     } else {
-      groups.push({ key: `group:${c.id}`, circuitId: modernCircuitId(c.id), names: c.names, members: [...new Set(members)].sort(), origin, sources: [projectId], state: "valid" });
+      groups.push({ key: `group:${c.id}`, circuitId: label(c.id), names: c.names, members: [...new Set(members)].sort(), origin, sources: [projectId], state: "valid" });
     }
   }
 
@@ -286,8 +291,8 @@ export function canonFromProject(projectId: string, projectRevision: number, fil
         key: connKey(s, rcv, ref),
         sender: s,
         receiver: rcv,
-        senderCircuitId: modernCircuitId(c.sender),
-        receiverCircuitId: modernCircuitId(c.receiver),
+        senderCircuitId: label(c.sender),
+        receiverCircuitId: label(c.receiver),
         referenceId: ref,
         taxon: c.taxon,
         method: c.method,
@@ -328,7 +333,7 @@ export function canonFromProject(projectId: string, projectRevision: number, fil
     .filter((u) => u.descriptor)
     .map((u) => ({
       key: normalizeUcDescriptor(u.descriptor),
-      circuitId: modernCircuitId(u.id),
+      circuitId: label(u.id),
       roi: u.roi,
       interface: u.interfaceText,
       outputSemantics: u.outputSemantics,
@@ -437,15 +442,14 @@ interface Facets {
 function facetsOf(descriptor: string): Facets | null {
   const r = parseUcDescriptor(descriptor);
   if ("errors" in r) return null;
-  const [head] = normalizeUcDescriptor(descriptor).split("/");
-  return { head, values: ucFacetValues(r.descriptor) };
+  return { head: ucAnchorKey(descriptor) ?? "", values: ucFacetValues(r.descriptor) };
 }
 
-const sameCircuitId = (a: string, b: string) => modernCircuitId(a) === modernCircuitId(b);
+const sameCircuitId = (a: string, b: string) => modernCircuitLabel(a) === modernCircuitLabel(b);
 
 /**
  * A stored snapshot keyed in the current descriptor form: keys of older one-sided descriptors (`bna:29`, `…@l`) become
- * the pair plus `side` (`bna:29-30/side:left`). Circuit IDs stay as stored (compare them with `modernCircuitId`).
+ * the pair plus `side` (`bna:29-30/side:left`). Circuit IDs stay as stored (compare them with `modernCircuitLabel`).
  * Stored revisions are not rewritten; a merge writes the next revision with these keys.
  */
 export function currentCanonSnapshot(snapshot: CanonSnapshot): CanonSnapshot {
@@ -526,7 +530,7 @@ export function diffCanon(stored: CanonSnapshot, incoming: CanonIncoming): Canon
     if (!sameCircuitId(b.circuitId, c.circuitId)) {
       fields.push({ field: "circuitId", from: b.circuitId, to: c.circuitId });
       conflicts.push(conflict({ code: "C4", severity: "error", kind: "circuit", key: c.key, field: "circuitId", canon: b.circuitId, incoming: c.circuitId }));
-    } else if (b.circuitId !== c.circuitId && modernCircuitId(b.circuitId) === c.circuitId) {
+    } else if (b.circuitId !== c.circuitId && modernCircuitLabel(b.circuitId) === c.circuitId) {
       // an older ID takes the current form the project now writes
       fields.push({ field: "circuitId", from: b.circuitId, to: c.circuitId });
     }
@@ -700,7 +704,7 @@ export function mergeCanon(stored: CanonSnapshot, incoming: CanonIncoming, diff:
     }
     b.names = mergeNames(b.names, c.names);
     b.sources = union(b.sources, [src]);
-    if (b.circuitId !== c.circuitId && modernCircuitId(b.circuitId) === c.circuitId) b.circuitId = c.circuitId;
+    if (b.circuitId !== c.circuitId && modernCircuitLabel(b.circuitId) === c.circuitId) b.circuitId = c.circuitId;
     if (pick(`C1:circuit:${c.key}:status`)) {
       b.status = c.status;
       b.subCircuits = c.subCircuits;

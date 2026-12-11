@@ -18,7 +18,8 @@ import {
   type CanonIncoming,
   type CanonSnapshot,
 } from "./canonMerge.js";
-import { CIRCUIT_ID_RE, checkUcNaming, parseUcDescriptor } from "./ucNaming.js";
+import { CIRCUIT_LABEL_RE, checkUcNaming, parseUcDescriptor, ucAnchorKey } from "./ucNaming.js";
+import { checkLegacyUcNaming, isLegacyUcDescriptor } from "./ucNamingLegacy.js";
 
 export type ReviewItemKind = CanonDiffItem["kind"];
 export const reviewItemId = (kind: ReviewItemKind, key: string) => `${kind}:${key}`;
@@ -110,7 +111,7 @@ const CONFLICT_MAP: Record<CanonConflict["code"], { group: ReviewGroup; master: 
 };
 
 const officialName = (names: string) => names.split(";")[0].trim().toLowerCase();
-const headOf = (key: string) => key.split("/")[0];
+const headOf = (key: string) => ucAnchorKey(key) ?? key;
 const connId = (key: string) => reviewItemId("connection", key);
 const circId = (key: string) => reviewItemId("circuit", key);
 const QUOTE_OK = new Set(["verified_fulltext", "verified_abstract"]);
@@ -150,11 +151,14 @@ export function canonReviewChecks(stored: CanonSnapshot, incoming: CanonIncoming
       add({ group: "ids", code: "desc-syntax", severity: "error", master: "cobrac:uc-descriptor", item, incoming: c.descriptor, detail: parsed.errors.join("; ") });
       continue;
     }
-    if (!CIRCUIT_ID_RE.test(c.circuitId)) {
+    if (!CIRCUIT_LABEL_RE.test(c.circuitId)) {
       add({ group: "ids", code: "cid-chars", severity: "error", master: "cobrac:circuit-id-chars", item, incoming: c.circuitId });
       continue;
     }
-    const form = checkUcNaming([{ id: c.circuitId, descriptor: c.descriptor }]);
+    // the short name against the descriptor: a project under the 2026-12-11 rules brings its label, an older one its short Circuit ID
+    const form = isLegacyUcDescriptor(c.descriptor)
+      ? checkLegacyUcNaming([{ id: c.circuitId, descriptor: c.descriptor }])
+      : checkUcNaming([{ id: c.descriptor, descriptor: c.descriptor, label: c.circuitId }]);
     if (form.length) add({ group: "ids", code: "cid-form", severity: "warning", master: "cobrac:circuit-id-form", item, incoming: `${c.circuitId} = ${c.descriptor}`, detail: form.map((e) => e.replace(/^uc\.json: /, "")).join(" ") });
   }
   for (const id of incoming.skipped) add({ group: "ids", code: "skipped", severity: "warning", master: "cobrac:uc-descriptor", item: null, incoming: id, extra: id });

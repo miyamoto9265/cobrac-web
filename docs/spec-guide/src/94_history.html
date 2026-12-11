@@ -163,8 +163,13 @@
     <tr><td>v0.7.0</td><td>命名規則の導入（アンカー・facet・UC Descriptor・Descriptor から作る Circuit ID）。それまでは Circuit ID に空白がないことだけを検査していた</td></tr>
     <tr><td>v0.17.0</td><td>左右を 9 本目の facet <code>side</code> にし、アンカーを常に左右のペアにした。Circuit ID の文字を WBAI の仮仕様の文字集合（と括弧）にそろえ、括弧の中の区切りを <code>.</code> にした。検査のエラーコードを WBAI の Error code List (Master) に合わせ、Master にコードのない検査に <code>cobrac:</code> のローカルコードを付けた（2.8、2.10）</td></tr>
     <tr><td>v0.24.0</td><td>SABRA の BNA と DHBA の境界の変更（BNA は新皮質だけ）に合わせた検査（2.3）</td></tr>
+    <tr><td>v0.61.0</td><td>記述子そのものを Circuit ID にし、UC Descriptor をなくした。それまでの短い Circuit ID はラベルとして残し、BRA の出力では Names に入れる。記号の役割を 1 つずつにした（<code>.</code> は部分、<code>~</code> は軸と値、<code>_</code> は語の連結）。軸の名前を変え、<code>resp</code> をなくした（2.4〜2.6、付録 C）</td></tr>
   </tbody>
 </table>
+
+<h3>記述子を Circuit ID にした理由</h3>
+<p>2026-12-06 の WBAI の命名規則 WG で、Circuit Descriptor を BIF の Circuit ID にし、CoBRAC の短い Circuit ID は Names に、Names の自由記述は Comments に移す方針が出ました。あわせて、Circuit ID は RFC 3986 に従い、URL の一部としてそのまま使える文字だけで書くことになりました。<code>+</code> は使えず、<code>-</code> は Connection ID の区切りなので使えません。古い記述子は <code>:</code> <code>/</code> <code>,</code> <code>+</code> を使っていたため、そのままでは Circuit ID になりません。</p>
+<p>新しい表記は、利用者との検討で 2026-12-11 に決まりました。当初の案では <code>out.HOMBA.10339</code> のように <code>.</code> が区切りと名前の中の両方に現れ、読みにくいという指摘がありました。そこで、記号ごとに役割を 1 つに決めました。<code>resp</code> は集団を選び出す性質ではなく働きの説明に近いため、軸から外して Comments に書くことにしました。軸の名前も、略さない語（<code>layer</code>、<code>celltype</code>、<code>transmitter</code>、<code>marker</code>）にしました。</p>
 
 <h3>左右の表し方を変えた理由</h3>
 <p>v0.16 までは、左右をアンカーで表していました。WBAI では 2026-07-14 に、Circuit 名から <code>_L</code> / <code>_R</code> を外すことが決まりました。DHBA と海馬の BIF に合わせ、左右の重複は別に分析するという理由です。2026-08-06 の仮仕様で Circuit ID の文字が <code>A-Za-z0-9._~-</code> と決まり、08-19 に <code>/</code> と <code>+</code> を足すことで合意しました。<code>@</code> はこの文字集合の外です。</p>

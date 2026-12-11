@@ -104,9 +104,9 @@ export function HcdGraphView({ graph: fullGraph, frg, layout, exportName, frgBas
     () =>
       graph.nodes.map((n) => ({
         id: n.id,
-        label: n.id,
+        label: n.label || n.id,
         sublabel: n.names,
-        search: n.ucDescriptor,
+        search: `${n.id} ${n.ucDescriptor ?? ""}`,
         color: ROI_STYLE[n.roiClass].fill,
         accent: ROI_STYLE[n.roiClass].accent,
         width: 176,
@@ -118,7 +118,7 @@ export function HcdGraphView({ graph: fullGraph, frg, layout, exportName, frgBas
   const byId = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
   const collections = useMemo(() => graph.collections ?? [], [graph]);
   const collectionById = useMemo(() => new Map(collections.map((c) => [c.id, c])), [collections]);
-  const groups = useMemo<GGroup[]>(() => collections.map((c) => ({ id: c.id, label: c.id, sublabel: c.names, members: c.members })), [collections]);
+  const groups = useMemo<GGroup[]>(() => collections.map((c) => ({ id: c.id, label: c.label || c.id, sublabel: c.names, members: c.members })), [collections]);
   const signs = useMemo(() => {
     const m = new Map<string, EdgeSign>();
     for (const e of graph.edges) m.set(e.id, e.sign ?? classifyEdgeSign(e, byId.get(e.source)));
@@ -429,7 +429,7 @@ function NodeDetail({
   const inMotifs = (graph.motifs ?? []).filter((m) => m.ucs.includes(node.id));
   return (
     <DetailPanel
-      title={node.id}
+      title={node.label || node.id}
       subtitle={node.names}
       onClose={() => onSelect(null)}
       badges={
@@ -496,6 +496,7 @@ function NodeDetail({
         </>
       )}
       <Section title={t("graph.properties")} />
+      {node.label && node.label !== node.id && <Field label="Circuit ID" value={node.id} mono />}
       <Field label="UC Descriptor" value={node.ucDescriptor} mono />
       <Field label="Source of ID" value={node.sourceOfId} />
       <Field label="Comments" value={node.comments} />
@@ -519,7 +520,7 @@ function CollectionDetail({ collection, graph, onSelect }: { collection: HcdColl
   const parents = (graph.collections ?? []).filter((c) => c.subCircuits.includes(collection.id));
   return (
     <DetailPanel
-      title={collection.id}
+      title={collection.label || collection.id}
       subtitle={collection.names}
       onClose={() => onSelect(null)}
       badges={
@@ -554,6 +555,7 @@ function CollectionDetail({ collection, graph, onSelect }: { collection: HcdColl
         </>
       )}
       <Section title={t("graph.properties")} />
+      {collection.label && collection.label !== collection.id && <Field label="Circuit ID" value={collection.id} mono />}
       <Field label="UC Descriptor" value={collection.ucDescriptor} mono />
       <Field label="Source of ID" value={collection.sourceOfId} />
       <Field label="Comments" value={collection.comments} />

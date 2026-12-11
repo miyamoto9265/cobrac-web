@@ -42,17 +42,22 @@ import { validateJsonSchema, type JsonSchema } from "./jsonSchema.js";
 import { detachedNodes, isConnectedSet, MAX_MOTIF_UCS } from "./motifs.js";
 import { normalizeProjectName } from "./projectId.js";
 import { RESEARCH_FILES, RESEARCH_SCHEMA } from "./research.js";
+import { checkLegacyUcNaming } from "./ucNamingLegacy.js";
 import {
-  CIRCUIT_ID_RE,
+  BIF_CIRCUIT_ID_RE,
+  CIRCUIT_LABEL_RE,
   checkUcNaming,
-  modernCircuitId,
+  isDescriptorId,
+  modernCircuitLabel,
   namesStartWithOfficial,
-  normalizeUcDescriptor,
   bnaArea,
   parseUcDescriptor,
   sabraOfficialName,
   splitTopLevel,
+  ucAnchorKey,
   ucFacetValues,
+  ucSideOf,
+  type CircuitIdRules,
   type SabraBoundary,
   type SabraLookup,
   type UcAnchor,
@@ -142,8 +147,12 @@ const ROI_OF: Record<(typeof UC_ROI_VALUES)[number], UcRoi> = {
 const ROI_TAG: Record<UcRoi, string> = { roi: "", input: "noROI(input)", output: "noROI(output)", both: "noROI(input,output)" };
 
 export interface UcRow {
+  /** Circuit ID (current rules: the descriptor, e.g. `HOMBA_12261.transmitter~DA`; older projects: the short ID) */
   id: string;
+  /** The descriptor: the Circuit ID again under the current rules; the UC Descriptor of an older project */
   descriptor: string;
+  /** Short name for people (`VTA(DA)`): written in Names and drawn in the graphs; the short ID of an older project */
+  label: string;
   names: string;
   roi: UcRoi;
   /** One value: DHBA / MBA / UBERON / collection / makeshift / a Reference ID */
@@ -171,8 +180,10 @@ export interface UcRow {
  */
 export interface CollectionRow {
   id: string;
-  /** UC Descriptor when the Collection is one SABRA unit or a faceted population; empty for other groupings */
+  /** The descriptor when the Collection is one SABRA unit or a faceted population; empty for other groupings */
   descriptor: string;
+  /** Short name for people (the Circuit ID itself for a grouping without one) */
+  label: string;
   names: string;
   sourceOfId: string;
   /** Circuit IDs of the UCs and Collections it contains */
@@ -234,6 +245,8 @@ export interface HcdModel {
   collections: CollectionRow[];
   bif: BifRow[];
   connections: ConnRow[];
+  /** The project's Circuit ID rules (absent: older rules, with the UC Descriptor column in Circuits.csv) */
+  circuitIdRules?: CircuitIdRules;
 }
 
 export interface GnRow {
@@ -374,8 +387,7 @@ export const HARNESS_SCHEMAS: Record<string, JsonSchema> = {
     ucs: {
       description: "One entry per UC, ROI-internal and external",
       item: record({
-        circuitId: { type: "string", pattern: "^\\S+$", description: "Circuit ID by the UC naming rules (no `U.` prefix, no backticks)" },
-        descriptor: nonEmpty("UC Descriptor by the UC naming rules"),
+        circuitId: { type: "string", pattern: "^\\S+$", description: "Circuit ID by the UC naming rules: the descriptor in A-Z a-z 0-9 . _ ~, e.g. `HOMBA_12261.transmitter~DA` (no `U.` prefix, no backticks)" },
         names: nonEmpty("SABRA official name first (BNA area name or DHBA name from RCS; for a faceted UC followed by the finer population), then synonyms separated by `;`"),
         roi: { enum: UC_ROI_VALUES, description: "internal, or the noROI tag of an external UC" },
         sourceOfId: SOURCE_OF_ID,
@@ -387,6 +399,8 @@ export const HARNESS_SCHEMAS: Record<string, JsonSchema> = {
         ...Object.fromEntries(Object.entries(FUNCTION_ITEM_DESCRIPTIONS).map(([k, d]) => [k, str(d)])),
         implementation: str("Equations only, e.g. `[U.A] = P([U.B]|[U.C])` (empty for external UCs)"),
       }, {
+        label: nonEmpty("Short name for people by the UC naming rules: the anchor's SABRA abbreviation and the facet values in parentheses, e.g. `VTA(DA.out-NAC)`; CoBRAC draws the graphs with it and writes it in Names"),
+        descriptor: str("Projects created before 2026-12-11 only: the UC Descriptor in the older syntax"),
         uniformityNote: str(
           "Optional. Only for a UC that spans several SABRA units (a BNAG gyrus or several anchors) and sends connections: why this HCD treats it as one uniform population instead of splitting it into the units and making it a Collection",
         ),
@@ -398,8 +412,7 @@ export const HARNESS_SCHEMAS: Record<string, JsonSchema> = {
       description:
         "Collection Circuits (Uniform = FALSE): circuits this HCD decomposes into Sub-Circuits, e.g. the SABRA unit whose facet UCs are listed in ucs. Never a sender or receiver of a connection, never an FRG leaf. Omit when the HCD decomposes nothing",
       item: record({
-        circuitId: { type: "string", pattern: "^\\S+$", description: "Circuit ID: for a SABRA unit its anchor-only Circuit ID by the UC naming rules (e.g. `A44d`); for another grouping a short name" },
-        descriptor: str("UC Descriptor when the Collection is one SABRA unit (anchor only, e.g. `BNA:29`) or a faceted population; empty for another grouping"),
+        circuitId: { type: "string", pattern: "^\\S+$", description: "Circuit ID: for a SABRA unit or a faceted population its Circuit ID by the UC naming rules (e.g. `BNA_29_30`); for another grouping a short name in A-Z a-z 0-9 . _ ~ (e.g. `Mesolimbic`)" },
         names: nonEmpty("SABRA official name first when it is a SABRA unit, then synonyms separated by `;`"),
         sourceOfId: { enum: ["collection"], description: "Always collection: a Collection is defined by its Sub-Circuits" },
         subCircuits: {
@@ -409,6 +422,9 @@ export const HARNESS_SCHEMAS: Record<string, JsonSchema> = {
           description: "Circuit IDs of its members: UCs of ucs or other Collections (no cycles), at least one not makeshift",
         },
         comments: nonEmpty("Why the circuit is heterogeneous at this HCD's granularity: what distinguishes its sub-circuits (areas, projection sources, cell types), with [Author, Year] citations"),
+      }, {
+        label: str("Short name for people when the Collection is one SABRA unit or a faceted population (e.g. `A44d`); omit it for another grouping"),
+        descriptor: str("Projects created before 2026-12-11 only: the UC Descriptor in the older syntax"),
       }),
     },
   }),
@@ -639,6 +655,11 @@ export interface CheckHcdOptions {
   sabraBoundary?: SabraBoundary;
   /** Normalized UC Descriptors exempt from the boundary (the pinned Canon's circuits) */
   boundaryExempt?: ReadonlySet<string>;
+  /**
+   * Circuit ID rules: `descriptor` (projects created from 2026-12-11) = the Circuit ID is the descriptor and each UC
+   * has a label; absent = the older rules (a short Circuit ID next to a UC Descriptor).
+   */
+  circuitIdRules?: CircuitIdRules;
   /** The project's harness rule set (`HARNESS_RULES` for new projects; absent for older ones, which skip the ROI rules and quote warnings) */
   harnessRules?: number;
   /**
@@ -688,6 +709,20 @@ export function implementationProblems(id: string, text: string, inputs: string[
 /** Source of ID: one value; a list written before 0.10 keeps its first entry (the schema reports the list). */
 const firstValue = (v: unknown) => (Array.isArray(v) ? strings(v)[0] ?? "" : s(v));
 
+/**
+ * The Circuit ID rules a uc.json is written in, for readers that do not know the project (Canon, review): `descriptor`
+ * when its UCs carry a label or descriptor Circuit IDs without a descriptor key; else undefined (the older rules).
+ */
+export function circuitIdRulesOf(ucJson: string | null | undefined): CircuitIdRules | undefined {
+  try {
+    const doc = JSON.parse(ucJson ?? "") as { ucs?: Record<string, unknown>[] };
+    const ucs = Array.isArray(doc?.ucs) ? doc.ucs : [];
+    return ucs.some((u) => typeof u?.label === "string" || (!u?.descriptor && typeof u?.circuitId === "string" && isDescriptorId(u.circuitId))) ? "descriptor" : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function checkHcd(files: HcdInputs, opts: CheckHcdOptions = {}): CheckResult<HcdModel> {
   const errors: string[] = [];
   const rules: BraRules = { ...DEFAULT_BRA_RULES, ...opts.bra };
@@ -723,10 +758,24 @@ export function checkHcd(files: HcdInputs, opts: CheckHcdOptions = {}): CheckRes
 
   const ucJson = readJson(HCD_FILES.uc, files.uc, errors);
   const ucItems = items(ucJson, "ucs");
+  const idRules = opts.circuitIdRules === "descriptor";
+  // current rules: the Circuit ID is the descriptor and `label` is the short name; older projects: short ID + descriptor
+  const naming = (x: Record<string, unknown>) => {
+    const id = stripUc(s(x.circuitId));
+    if (!idRules) return { id, descriptor: s(x.descriptor).replace(/\s+/g, ""), label: id };
+    const cid = id.replace(/\s+/g, "");
+    return { id: cid, descriptor: isDescriptorId(cid) ? cid : "", label: s(x.label) || cid };
+  };
+  if (idRules) {
+    for (const x of [...(ucItems ?? []), ...(items(ucJson, "collections") ?? [])]) {
+      if (s(x.descriptor)) {
+        errors.push(`uc.json: \`${stripUc(s(x.circuitId))}\` has a descriptor key; the descriptor is now the Circuit ID itself (circuitId), with the short name in label. Remove descriptor.`);
+      }
+    }
+  }
   const ucs: UcRow[] = (ucItems ?? [])
     .map((u) => ({
-      id: stripUc(s(u.circuitId)),
-      descriptor: s(u.descriptor).replace(/\s+/g, ""),
+      ...naming(u),
       names: s(u.names),
       roi: ROI_OF[s(u.roi) as keyof typeof ROI_OF] ?? "roi",
       sourceOfId: firstValue(u.sourceOfId),
@@ -758,8 +807,7 @@ export function checkHcd(files: HcdInputs, opts: CheckHcdOptions = {}): CheckRes
   }
   const collections: CollectionRow[] = (items(ucJson, "collections") ?? [])
     .map((c) => ({
-      id: stripUc(s(c.circuitId)),
-      descriptor: s(c.descriptor).replace(/\s+/g, ""),
+      ...naming(c),
       names: s(c.names),
       sourceOfId: s(c.sourceOfId),
       subCircuits: [...new Set(strings(c.subCircuits).map(stripUc))],
@@ -771,8 +819,10 @@ export function checkHcd(files: HcdInputs, opts: CheckHcdOptions = {}): CheckRes
     if (seen.has(c.id) || collectionIds.has(c.id)) errors.push(`uc.json: Circuit ID \`${c.id}\` is used by more than one circuit (UCs and Collections share one ID space).`);
     collectionIds.add(c.id);
     if (isRoiCircuitId(c.id)) errors.push(`uc.json: Collection \`${c.id}\`: Circuit IDs starting with ROI_ are reserved for the ROI row, which the worker writes.`);
-    else if (!c.descriptor && !CIRCUIT_ID_RE.test(c.id)) {
-      errors.push(`uc.json: Collection \`${c.id}\`: a Circuit ID uses only A-Z a-z 0-9 . _ ~ - / + (and parentheses for items)${modernCircuitId(c.id) !== c.id ? `; write \`${modernCircuitId(c.id)}\`` : ""}.`);
+    else if (idRules && !c.descriptor && !BIF_CIRCUIT_ID_RE.test(c.id)) {
+      errors.push(`uc.json: Collection \`${c.id}\`: a Circuit ID uses only A-Z a-z 0-9 . _ ~ (no -, +, /, parentheses or spaces).`);
+    } else if (!idRules && !c.descriptor && !CIRCUIT_LABEL_RE.test(c.id)) {
+      errors.push(`uc.json: Collection \`${c.id}\`: a Circuit ID uses only A-Z a-z 0-9 . _ ~ - / + (and parentheses for items)${modernCircuitLabel(c.id) !== c.id ? `; write \`${modernCircuitLabel(c.id)}\`` : ""}.`);
     }
     const official = sabraOfficialName(c.descriptor, opts.sabra);
     if (official && c.names && !namesStartWithOfficial(c.names, official)) {
@@ -781,7 +831,13 @@ export function checkHcd(files: HcdInputs, opts: CheckHcdOptions = {}): CheckRes
   }
   errors.push(...collectionProblems(collections, ucs));
   if (ucItems && ucs.length) {
-    errors.push(...checkUcNaming([...ucs, ...collections.filter((c) => c.descriptor)], opts.sabra, { boundary: opts.sabraBoundary, boundaryExempt: opts.boundaryExempt }));
+    const namingOpts = { boundary: opts.sabraBoundary, boundaryExempt: opts.boundaryExempt };
+    if (idRules) {
+      for (const u of ucs) {
+        if (!u.descriptor) errors.push(`uc.json: UC \`${u.id}\`: a UC's Circuit ID is its descriptor, starting with its anchor (HOMBA_<id>, BNA_<left>_<right> or BNAG_<L2>), e.g. \`HOMBA_12261.transmitter~DA\`; put the short name in label.`);
+      }
+      errors.push(...checkUcNaming([...ucs, ...collections].filter((c) => c.descriptor), opts.sabra, namingOpts));
+    } else errors.push(...checkLegacyUcNaming([...ucs, ...collections.filter((c) => c.descriptor)], opts.sabra, namingOpts));
     errors.push(...decomposedUcProblems(ucs));
     if (!ucs.some((u) => u.roi === "roi")) errors.push("uc.json: no ROI-internal UC (every UC has a noROI `roi`).");
   }
@@ -941,7 +997,7 @@ export function checkHcd(files: HcdInputs, opts: CheckHcdOptions = {}): CheckRes
   }
   if ((opts.harnessRules ?? 0) >= 3 && !fatal) errors.push(...bifCoverageProblems(bif, connections, opts.researchCandidates ?? null));
 
-  return { model: fatal ? null : { meta, refs, ucs, collections, bif, connections }, errors: [...new Set(errors)], warnings, fatal };
+  return { model: fatal ? null : { meta, refs, ucs, collections, bif, connections, ...(idRules ? { circuitIdRules: opts.circuitIdRules } : {}) }, errors: [...new Set(errors)], warnings, fatal };
 }
 
 const SIDE_WORD_RE = /^(?:the\s+)?(?:left|right|bilateral|both(?:\s+sides|\s+hemispheres)?)$/i;
@@ -1020,19 +1076,19 @@ function roiProblems(meta: ProjectMeta, ucs: UcRow[], collections: CollectionRow
     }
   }
   const sided = new Map<string, Set<string>>();
-  const sideOf = (u: UcRow) => /^(.*)\/side:(left|right)$/.exec(normalizeUcDescriptor(u.descriptor));
+  const sideOf = (u: UcRow) => (u.descriptor ? ucSideOf(u.descriptor) : null);
   for (const u of ucs) {
     const m = u.roi === "roi" ? sideOf(u) : null;
-    if (m) (sided.get(m[1]) ?? sided.set(m[1], new Set()).get(m[1])!).add(m[2]);
+    if (m) (sided.get(m.base) ?? sided.set(m.base, new Set()).get(m.base)!).add(m.side);
   }
   for (const u of ucs) {
     const m = u.roi === "roi" ? sideOf(u) : null;
     if (!m) continue;
-    const other = m[2] === "left" ? "right" : "left";
-    if (meta.roiSide === "both" && !sided.get(m[1])!.has(other)) {
-      errors.push(`uc.json: ROI-internal \`${u.id}\` is ${m[2]} only, but the ROI covers both sides (roiSide both); drop its side facet (one UC for both sides) or add its ${other} counterpart.`);
-    } else if (meta.roiSide !== "both" && m[2] !== meta.roiSide) {
-      errors.push(`uc.json: ROI-internal \`${u.id}\` is on the ${m[2]} side, outside the ROI (roiSide ${meta.roiSide}); make it an external UC (noROI) or remove it.`);
+    const other = m.side === "left" ? "right" : "left";
+    if (meta.roiSide === "both" && !sided.get(m.base)!.has(other)) {
+      errors.push(`uc.json: ROI-internal \`${u.id}\` is ${m.side} only, but the ROI covers both sides (roiSide both); drop its side facet (one UC for both sides) or add its ${other} counterpart.`);
+    } else if (meta.roiSide !== "both" && m.side !== meta.roiSide) {
+      errors.push(`uc.json: ROI-internal \`${u.id}\` is on the ${m.side} side, outside the ROI (roiSide ${meta.roiSide}); make it an external UC (noROI) or remove it.`);
     }
   }
   return errors;
@@ -1133,7 +1189,7 @@ function decomposedUcProblems(ucs: UcRow[]): string[] {
     .map((u) => {
       const r = u.descriptor ? parseUcDescriptor(u.descriptor) : null;
       if (!r || "errors" in r) return null;
-      const [head] = normalizeUcDescriptor(u.descriptor).split("/");
+      const head = ucAnchorKey(u.descriptor) ?? "";
       return { id: u.id, head, values: ucFacetValues(r.descriptor), d: r.descriptor };
     })
     .filter((x): x is { id: string; head: string; values: Set<string>; d: UcDescriptor } => !!x);
@@ -1398,6 +1454,11 @@ const gnComment = (g: GnRow, hypotheses: string[] = []) =>
  * so the positions of the v1-0 columns are unchanged.
  */
 export const BRA_VERSION = "CoBRAC-v1-1";
+/**
+ * v1-2 (2026-12-11): the Circuit ID is the descriptor (`HOMBA_12261.transmitter~DA`), Circuits loses the UC
+ * Descriptor column, Names holds the label and the names move to the first line of Comments (`Names: …`).
+ */
+export const BRA_VERSION_DESCRIPTOR_IDS = "CoBRAC-v1-2";
 
 /** Sheets listed under "Review End Line" in Project.csv. */
 export const REVIEW_SHEETS = ["References", "Circuits", "Connections", "FRG"] as const;
@@ -1407,7 +1468,7 @@ export type ReviewEndLines = Partial<Record<(typeof REVIEW_SHEETS)[number], numb
  * Project.csv from the fixed template (row 2 = project metadata). `dataRows` gives the number of data rows of each
  * sheet; its Review End Line is the sheet row of the last record (the header is row 1, so 1 when there is no data).
  */
-export function buildProjectCsv(o: BuildCsvOptions, meta: ProjectMeta | null, dataRows: ReviewEndLines = {}): string {
+export function buildProjectCsv(o: BuildCsvOptions, meta: ProjectMeta | null, dataRows: ReviewEndLines = {}, rules?: CircuitIdRules): string {
   const rows = parseCsv(o.projectTemplate);
   const roi = meta?.roi || o.roi || "";
   const tlf = meta?.tlf || o.tlf || "";
@@ -1416,7 +1477,7 @@ export function buildProjectCsv(o: BuildCsvOptions, meta: ProjectMeta | null, da
   const description =
     name && !CJK_RE.test(name) && !base.toLowerCase().startsWith(name.toLowerCase()) ? (base ? `${name}: ${base}` : name) : base;
   const data = rows[1] ?? [];
-  rows[1] = [o.contributor, o.projectId, o.contributor, description, data[4] || BRA_VERSION];
+  rows[1] = [o.contributor, o.projectId, o.contributor, description, rules === "descriptor" ? BRA_VERSION_DESCRIPTOR_IDS : data[4] || BRA_VERSION];
   for (const row of rows.slice(2)) {
     const n = dataRows[row[0] as (typeof REVIEW_SHEETS)[number]];
     if (n !== undefined) row[1] = String(n + 1);
@@ -1429,6 +1490,25 @@ const circuitComments = (u: UcRow) => {
   const base = [u.comments, u.uniformityNote ? `Uniform in this project: ${u.uniformityNote}` : ""].filter(Boolean).join("; ");
   return withHypothesisLine(u.roi === "roi" || /noroi/i.test(u.comments) ? base : [base, ROI_TAG[u.roi]].filter(Boolean).join("; "), u.hypothesis);
 };
+
+/** `Names: <official name; synonyms>` on the first line of Comments: where the names go once Names holds the label (2026-12-11). */
+const namesComment = (names: string, comments: string) => [names ? `Names: ${names}` : "", comments].filter(Boolean).join("\n");
+
+/**
+ * Whether a Circuits.csv uses the 2026-12-11 layout (CoBRAC-v1-2): no UC Descriptor column and descriptor Circuit
+ * IDs (`HOMBA_…`, `BNA_…`, `BNAG_…`). CSVs from before the naming convention have neither.
+ */
+export const circuitsHaveDescriptorIds = (hasDescriptorColumn: boolean, ids: string[]) => !hasDescriptorColumn && ids.some((id) => /^(?:HOMBA|BNAG?)_/.test(id.trim()));
+
+/**
+ * Names and the rest of Comments of a Circuits.csv record. In the 2026-12-11 layout the Names column holds the label
+ * and the names are the `Names: …` first line of Comments.
+ */
+export function circuitNamesOf(row: { names: string; comments: string }, descriptorIds: boolean): { names: string; comments: string } {
+  if (!descriptorIds) return { names: row.names, comments: row.comments };
+  const m = /^Names: (.*)(?:\r?\n|$)/.exec(row.comments);
+  return m ? { names: m[1].trim(), comments: row.comments.slice(m[0].length) } : { names: "", comments: row.comments };
+}
 
 /** Relation and notation of one end; files written before 0.10 keep the old `=` + Circuit ID. */
 const literatureEnd = (relation: string, notation: string, circuitId: string) =>
@@ -1507,12 +1587,21 @@ export function buildCsvs(hcd: HcdModel, frg: FrgModel, o: BuildCsvOptions): { f
     ],
     // Columns after Comments are appended so the BRA columns keep their positions; the ROI row and the Collections
     // (Uniform = FALSE) come first. Collections are not FRG nodes: FRG leaves are UCs
-    "Circuits.csv": [
-      ["Circuit ID", "Source of ID", "Names", "Transmitter", "Modulation Type", "Comments", "UC Descriptor", "Sub-Circuits", "Uniform"],
-      [roiCircuitId(o.projectId), "collection", hcd.meta?.roi || o.roi || "", "", "", "Region of interest of the project", "", roiCircuits.join(";"), "FALSE"],
-      ...collections.map((c) => [c.id, "collection", c.names, "", "", c.comments, c.descriptor, c.subCircuits.join(";"), "FALSE"]),
-      ...hcd.ucs.map((u) => [u.id, u.sourceOfId, u.names, u.transmitter, u.modulationType, circuitComments(u), u.descriptor, "", "TRUE"]),
-    ],
+    // From 2026-12-11 the Circuit ID is the descriptor: no UC Descriptor column, the label goes in Names and the
+    // names (official name and synonyms) at the head of Comments
+    "Circuits.csv": hcd.circuitIdRules === "descriptor"
+      ? [
+          ["Circuit ID", "Source of ID", "Names", "Transmitter", "Modulation Type", "Comments", "Sub-Circuits", "Uniform"],
+          [roiCircuitId(o.projectId), "collection", hcd.meta?.roi || o.roi || "", "", "", "Region of interest of the project", roiCircuits.join(";"), "FALSE"],
+          ...collections.map((c) => [c.id, "collection", c.label, "", "", namesComment(c.names, c.comments), c.subCircuits.join(";"), "FALSE"]),
+          ...hcd.ucs.map((u) => [u.id, u.sourceOfId, u.label, u.transmitter, u.modulationType, namesComment(u.names, circuitComments(u)), "", "TRUE"]),
+        ]
+      : [
+          ["Circuit ID", "Source of ID", "Names", "Transmitter", "Modulation Type", "Comments", "UC Descriptor", "Sub-Circuits", "Uniform"],
+          [roiCircuitId(o.projectId), "collection", hcd.meta?.roi || o.roi || "", "", "", "Region of interest of the project", "", roiCircuits.join(";"), "FALSE"],
+          ...collections.map((c) => [c.id, "collection", c.names, "", "", c.comments, c.descriptor, c.subCircuits.join(";"), "FALSE"]),
+          ...hcd.ucs.map((u) => [u.id, u.sourceOfId, u.names, u.transmitter, u.modulationType, circuitComments(u), u.descriptor, "", "TRUE"]),
+        ],
     "Connections.csv": [
       [
         "Sender Circuit ID (sCID)",
@@ -1580,7 +1669,7 @@ export function buildCsvs(hcd: HcdModel, frg: FrgModel, o: BuildCsvOptions): { f
     Circuits: dataRows("Circuits.csv"),
     Connections: dataRows("Connections.csv"),
     FRG: dataRows("FRG.csv"),
-  });
+  }, hcd.circuitIdRules);
   const errors: string[] = [];
   for (const [name, rows] of [["Project.csv", parseCsv(project)] as const, ...Object.entries(tables)]) {
     const hit = rows.flat().find((c) => CJK_RE.test(c));

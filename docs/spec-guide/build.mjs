@@ -54,6 +54,7 @@ function promptSources() {
 <thead><tr><th style="width:32%">差し込み値</th><th>実行時の値</th></tr></thead>
 <tbody>
 <tr><td><code>{P}</code></td><td>実際の Project ID。<code>&lt;ProjectID&gt;</code> など山括弧の表記は説明用の例で、自動置換の対象ではありません。</td></tr>
+<tr><td><code>{UC_NAMING}</code></td><td>プロジェクトの命名規則の節。<code>circuitIdRules: "descriptor"</code> のプロジェクトは <code>HCD_naming.md</code>、それ以外は <code>HCD_naming_legacy.md</code>（付録 C）</td></tr>
 <tr><td><code>{MIN_QUOTE_WORDS}</code></td><td><code>${esc(bra)}</code> の <code>DEFAULT_BRA_RULES.minQuoteWords</code>（${quotes} 語）</td></tr>
 <tr><td><code>{MAX_CANDIDATES}</code> / <code>{MIN_QUERIES}</code></td><td><code>${esc(research)}</code> の <code>RESEARCH_BUDGET</code>：候補は最大 ${candidates} 件、候補あたり最低 ${queries} 検索</td></tr>
 <tr><td><code>{BUDGET_MINUTES}</code></td><td>調査の時間予算。標準 ${minutes} 分（環境変数 <code>RESEARCH_TIME_BUDGET_MIN</code> で変更可）</td></tr>

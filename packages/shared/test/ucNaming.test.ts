@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
   BNA_AREAS,
-  CIRCUIT_ID_RE,
-  UC_DESCRIPTOR_RE,
+  CIRCUIT_LABEL_RE,
+  LEGACY_UC_DESCRIPTOR_RE,
   buildCsvs,
   buildGraphs,
   checkFrg,
   checkHcd,
-  canonicalUcDescriptor,
-  checkUcNaming,
-  modernCircuitId,
+  legacyCanonicalUcDescriptor,
+  checkLegacyUcNaming,
+  modernCircuitLabel,
   hombaAnchorIds,
   normalizeUcDescriptor,
   parseCsvObjects,
-  parseCircuitId,
-  parseUcDescriptor,
+  parseCircuitLabel,
+  legacyParseUcDescriptor,
   BNA_DHBA_COUNTERPARTS,
   bnaLabelIsNeocortex,
   canonDescriptorKeys,
@@ -54,7 +54,7 @@ const EXAMPLES: [string, string][] = [
   ["A9/46d(L3.left)", "BNA:15-16/lay:L3/side:left"],
 ];
 
-const errorsFor = (id: string, descriptor: string, sabra: SabraLookup = SABRA) => checkUcNaming([{ id, descriptor }], sabra).join("\n");
+const errorsFor = (id: string, descriptor: string, sabra: SabraLookup = SABRA) => checkLegacyUcNaming([{ id, descriptor }], sabra).join("\n");
 
 describe("UC naming convention", () => {
   it("has the 123 BNA areas with unique left labels", () => {
@@ -65,10 +65,10 @@ describe("UC naming convention", () => {
 
   it("accepts every example of the convention", () => {
     for (const [id, d] of EXAMPLES) {
-      expect(CIRCUIT_ID_RE.test(id), id).toBe(true);
-      expect(UC_DESCRIPTOR_RE.test(d), d).toBe(true);
+      expect(CIRCUIT_LABEL_RE.test(id), id).toBe(true);
+      expect(LEGACY_UC_DESCRIPTOR_RE.test(d), d).toBe(true);
     }
-    expect(checkUcNaming(EXAMPLES.map(([id, descriptor]) => ({ id, descriptor })), SABRA)).toEqual([]);
+    expect(checkLegacyUcNaming(EXAMPLES.map(([id, descriptor]) => ({ id, descriptor })), SABRA)).toEqual([]);
   });
 
   it("treats anchor-only UCs (no facets) as the normal case", () => {
@@ -79,9 +79,9 @@ describe("UC naming convention", () => {
       ["NAC", "BNA:223-224"],
       ["Hipp", "BNAG:Hipp"],
     ];
-    expect(checkUcNaming(anchorOnly.map(([id, descriptor]) => ({ id, descriptor })), SABRA)).toEqual([]);
-    expect(parseUcDescriptor("HOMBA:12261")).toEqual({ descriptor: { anchors: [{ kind: "homba", id: "HOMBA:12261" }], facets: [], side: null } });
-    expect(parseCircuitId("VTA")).toEqual({ head: "VTA", items: [], old: false, side: null });
+    expect(checkLegacyUcNaming(anchorOnly.map(([id, descriptor]) => ({ id, descriptor })), SABRA)).toEqual([]);
+    expect(legacyParseUcDescriptor("HOMBA:12261")).toEqual({ descriptor: { anchors: [{ kind: "homba", id: "HOMBA:12261" }], facets: [], side: null } });
+    expect(parseCircuitLabel("VTA")).toEqual({ head: "VTA", items: [], old: false, side: null });
   });
 
   it("keeps Circuit ID items and descriptor facets in step", () => {
@@ -93,9 +93,9 @@ describe("UC naming convention", () => {
   });
 
   it("parses Circuit IDs and descriptors", () => {
-    expect(parseCircuitId("A4ul(L5.pt.out-Sp.left)")).toEqual({ head: "A4ul", items: ["L5", "pt", "out-Sp", "left"], old: false, side: null });
-    expect(parseCircuitId("A9/46d")).toEqual({ head: "A9/46d", items: [], old: false, side: null });
-    expect(parseUcDescriptor("BNA:223-224/mol:DRD1+,ADORA2A-/side:right")).toEqual({
+    expect(parseCircuitLabel("A4ul(L5.pt.out-Sp.left)")).toEqual({ head: "A4ul", items: ["L5", "pt", "out-Sp", "left"], old: false, side: null });
+    expect(parseCircuitLabel("A9/46d")).toEqual({ head: "A9/46d", items: [], old: false, side: null });
+    expect(legacyParseUcDescriptor("BNA:223-224/mol:DRD1+,ADORA2A-/side:right")).toEqual({
       descriptor: { anchors: [{ kind: "bna", left: 223, right: 224 }], facets: [{ axis: "mol", values: ["DRD1+", "ADORA2A-"] }], side: "right" },
     });
     expect(hombaAnchorIds(EXAMPLES.map((e) => e[1]))).toEqual(["HOMBA:12261", "HOMBA:12499", "HOMBA:10492", "HOMBA:12852"]);
@@ -103,7 +103,7 @@ describe("UC naming convention", () => {
 
   it("normalizes descriptors case-insensitively with sorted mol values", () => {
     expect(normalizeUcDescriptor("BNA:223-224/mol:Drd1+,Adora2a-")).toBe(normalizeUcDescriptor("BNA:223-224/mol:ADORA2A-,DRD1+"));
-    expect(checkUcNaming([
+    expect(checkLegacyUcNaming([
       { id: "NAC(DRD1+)", descriptor: "BNA:223-224/mol:DRD1+" },
       { id: "NAC(Drd1+)", descriptor: "BNA:223-224/mol:Drd1+" },
     ]).join("\n")).toMatch(/same UC Descriptor/);
@@ -139,8 +139,8 @@ describe("UC naming convention", () => {
       { id: "A4ul(left)", descriptor: "BNA:57-58/side:left" },
       { id: "A4ul(right)", descriptor: "BNA:57-58/side:right" },
     ];
-    expect(checkUcNaming(ucs, SABRA)).toEqual([]);
-    expect(checkUcNaming([...ucs, { id: "A4ul(left)", descriptor: "BNA:57-58/side:left" }], SABRA).join("\n")).toMatch(/same UC Descriptor/);
+    expect(checkLegacyUcNaming(ucs, SABRA)).toEqual([]);
+    expect(checkLegacyUcNaming([...ucs, { id: "A4ul(left)", descriptor: "BNA:57-58/side:left" }], SABRA).join("\n")).toMatch(/same UC Descriptor/);
   });
 
   it("asks for the current form of older descriptors and Circuit IDs", () => {
@@ -155,27 +155,27 @@ describe("UC naming convention", () => {
   });
 
   it("reads older forms and converts them to the current one", () => {
-    expect(canonicalUcDescriptor("BNA:57")).toEqual({ text: "BNA:57-58/side:left" });
-    expect(canonicalUcDescriptor("BNA:58/lay:L5")).toEqual({ text: "BNA:57-58/lay:L5/side:right" });
-    expect(canonicalUcDescriptor("BNAG:FuG@L")).toEqual({ text: "BNAG:FuG/side:left" });
-    expect(canonicalUcDescriptor("HOMBA:12261@R/nt:DA")).toEqual({ text: "HOMBA:12261/nt:DA/side:right" });
-    expect(canonicalUcDescriptor("BNA:57-58/side:left")).toEqual({ text: "BNA:57-58/side:left" });
-    expect(normalizeUcDescriptor("bna:29/lay:l3")).toBe("bna:29-30/lay:l3/side:left");
+    expect(legacyCanonicalUcDescriptor("BNA:57")).toEqual({ text: "BNA:57-58/side:left" });
+    expect(legacyCanonicalUcDescriptor("BNA:58/lay:L5")).toEqual({ text: "BNA:57-58/lay:L5/side:right" });
+    expect(legacyCanonicalUcDescriptor("BNAG:FuG@L")).toEqual({ text: "BNAG:FuG/side:left" });
+    expect(legacyCanonicalUcDescriptor("HOMBA:12261@R/nt:DA")).toEqual({ text: "HOMBA:12261/nt:DA/side:right" });
+    expect(legacyCanonicalUcDescriptor("BNA:57-58/side:left")).toEqual({ text: "BNA:57-58/side:left" });
+    expect(normalizeUcDescriptor("bna:29/lay:l3")).toBe("bna_29_30.layer~l3.side~left");
     expect(normalizeUcDescriptor("BNA:29/lay:L3")).toBe(normalizeUcDescriptor("BNA:29-30/lay:L3/side:left"));
     expect(normalizeUcDescriptor("BNA:29")).not.toBe(normalizeUcDescriptor("BNA:29-30"));
-    expect(parseUcDescriptor("BNA:57/lay:L5")).toEqual({ descriptor: { anchors: [{ kind: "bna", left: 57, right: 58 }], facets: [{ axis: "lay", values: ["L5"] }], side: "left" } });
+    expect(legacyParseUcDescriptor("BNA:57/lay:L5")).toEqual({ descriptor: { anchors: [{ kind: "bna", left: 57, right: 58 }], facets: [{ axis: "lay", values: ["L5"] }], side: "left" } });
 
-    expect(parseCircuitId("A4ul@L(L5,pt,out:Sp)")).toEqual({ head: "A4ul", items: ["L5", "pt", "out:Sp"], old: true, side: "left" });
-    expect(modernCircuitId("A4ul@L(L5,pt,out:Sp)")).toBe("A4ul(L5.pt.out-Sp.left)");
-    expect(modernCircuitId("Amyg(BL,out:CEN)")).toBe("Amyg(BL.out-CEN)");
-    expect(modernCircuitId("MVOcC(V1,L4Ca)")).toBe("MVOcC(V1.L4Ca)");
-    expect(modernCircuitId("VTA(DA,in:NAC)")).toBe("VTA(DA.in-NAC)");
-    expect(modernCircuitId("NAC(shell,DRD1+)")).toBe("NAC(shell.DRD1+)");
-    expect(modernCircuitId("A9/46d@L(L3)")).toBe("A9/46d(L3.left)");
-    expect(modernCircuitId("V5/MT+")).toBe("V5/MT+");
-    expect(modernCircuitId("A22c@R")).toBe("A22c(right)");
-    expect(modernCircuitId("NC(NE)")).toBe("NC(NE)");
-    expect(modernCircuitId("Mesolimbic-loop")).toBe("Mesolimbic-loop");
+    expect(parseCircuitLabel("A4ul@L(L5,pt,out:Sp)")).toEqual({ head: "A4ul", items: ["L5", "pt", "out:Sp"], old: true, side: "left" });
+    expect(modernCircuitLabel("A4ul@L(L5,pt,out:Sp)")).toBe("A4ul(L5.pt.out-Sp.left)");
+    expect(modernCircuitLabel("Amyg(BL,out:CEN)")).toBe("Amyg(BL.out-CEN)");
+    expect(modernCircuitLabel("MVOcC(V1,L4Ca)")).toBe("MVOcC(V1.L4Ca)");
+    expect(modernCircuitLabel("VTA(DA,in:NAC)")).toBe("VTA(DA.in-NAC)");
+    expect(modernCircuitLabel("NAC(shell,DRD1+)")).toBe("NAC(shell.DRD1+)");
+    expect(modernCircuitLabel("A9/46d@L(L3)")).toBe("A9/46d(L3.left)");
+    expect(modernCircuitLabel("V5/MT+")).toBe("V5/MT+");
+    expect(modernCircuitLabel("A22c@R")).toBe("A22c(right)");
+    expect(modernCircuitLabel("NC(NE)")).toBe("NC(NE)");
+    expect(modernCircuitLabel("Mesolimbic-loop")).toBe("Mesolimbic-loop");
   });
 
   it("uses the common BNA L2 abbreviation for multi-unit anchors, else the first anchor", () => {
@@ -185,14 +185,14 @@ describe("UC naming convention", () => {
   });
 
   it("treats several anchors as a set in a fixed order: BNA by label, then BNAG, then HOMBA", () => {
-    expect(canonicalUcDescriptor("BNA:65-66&BNA:63-64")).toEqual({ text: "BNA:63-64&BNA:65-66" });
-    expect(canonicalUcDescriptor("HOMBA:12261&BNAG:MFG&BNA:223-224/nt:DA")).toEqual({ text: "BNA:223-224&BNAG:MFG&HOMBA:12261/nt:DA" });
-    expect(canonicalUcDescriptor("HOMBA:10342&HOMBA:10338&HOMBA:AA30482")).toEqual({ text: "HOMBA:10338&HOMBA:10342&HOMBA:AA30482" });
-    expect(canonicalUcDescriptor("BNA:66&BNA:64/lay:L5")).toEqual({ text: "BNA:63-64&BNA:65-66/lay:L5/side:right" });
+    expect(legacyCanonicalUcDescriptor("BNA:65-66&BNA:63-64")).toEqual({ text: "BNA:63-64&BNA:65-66" });
+    expect(legacyCanonicalUcDescriptor("HOMBA:12261&BNAG:MFG&BNA:223-224/nt:DA")).toEqual({ text: "BNA:223-224&BNAG:MFG&HOMBA:12261/nt:DA" });
+    expect(legacyCanonicalUcDescriptor("HOMBA:10342&HOMBA:10338&HOMBA:AA30482")).toEqual({ text: "HOMBA:10338&HOMBA:10342&HOMBA:AA30482" });
+    expect(legacyCanonicalUcDescriptor("BNA:66&BNA:64/lay:L5")).toEqual({ text: "BNA:63-64&BNA:65-66/lay:L5/side:right" });
     expect(normalizeUcDescriptor("BNA:65-66&BNA:63-64/lay:L5")).toBe(normalizeUcDescriptor("bna:63-64&bna:65-66/lay:L5"));
     expect(errorsFor("A1/2/3ll", "BNA:65-66&BNA:63-64")).toMatch(/write the UC Descriptor of `A1\/2\/3ll` as `BNA:63-64&BNA:65-66`/);
     expect(errorsFor("A6cvl", "BNA:63-64&BNA:65-66")).toBe("");
-    const dup = checkUcNaming([
+    const dup = checkLegacyUcNaming([
       { id: "A6cvl", descriptor: "BNA:63-64&BNA:65-66" },
       { id: "A6cvl(x)", descriptor: "BNA:65-66&BNA:63-64/part:x" },
       { id: "A6cvl(y)", descriptor: "BNA:65-66&BNA:63-64" },
@@ -201,13 +201,13 @@ describe("UC naming convention", () => {
   });
 
   it("rejects HOMBA anchors that are not SABRA units, with the fix", () => {
-    expect(errorsFor("CH10(purkinje)", "HOMBA:AA30423/cell:purkinje")).toMatch(/no DHBA name.*HOMBA:12852 \(FNCb\); add part:HOMBA:AA30423 only if/);
+    expect(errorsFor("CH10(purkinje)", "HOMBA:AA30423/cell:purkinje")).toMatch(/no DHBA name.*HOMBA_12852 \(FNCb\); add part~HOMBA_AA30423 only if/);
     expect(errorsFor("NAC", "HOMBA:10339")).toMatch(/BNA territory/);
     expect(errorsFor("X", "HOMBA:99999")).toMatch(/not a HOMBA term known to RCS/);
   });
 
   it("rejects white-matter (fibre tract) anchors even when they have a DHBA name", () => {
-    expect(errorsFor("cc", "HOMBA:10561")).toMatch(/HOMBA:10561 is white matter.*gray-matter region/);
+    expect(errorsFor("cc", "HOMBA:10561")).toMatch(/HOMBA_10561 is white matter.*gray-matter region/);
   });
 
   it("skips only the abbreviation check when RCS could not be asked", () => {
@@ -370,7 +370,6 @@ describe("a project named by the convention", () => {
     const ucs = structuredClone(UCS);
     ucs[3].descriptor = "";
     const msg = checkHcd(hcdFiles(ucs, CONNS), { sabra: SABRA }).errors.join("\n");
-    expect(msg).toMatch(/uc\.json: \/ucs\/3\/descriptor must not be empty/);
     expect(msg).toMatch(/`Arc\(AGRP\+\)` has no UC Descriptor/);
   });
 });
@@ -394,7 +393,7 @@ describe("SABRA boundary of 2026-10-04 (BNA for the neocortex only)", () => {
     ["MFG", "BNAG:MFG"],
   ];
   const neo = (ucs: [string, string][], exempt?: Set<string>) =>
-    checkUcNaming(ucs.map(([id, descriptor]) => ({ id, descriptor })), NEW_SABRA, { boundary: "neocortex", boundaryExempt: exempt });
+    checkLegacyUcNaming(ucs.map(([id, descriptor]) => ({ id, descriptor })), NEW_SABRA, { boundary: "neocortex", boundaryExempt: exempt });
 
   it("classifies BNA labels: 206 neocortical labels; subcortical 211–246, A28/34 and TI are not SABRA units", () => {
     const neocortical = BNA_AREAS.filter((a) => bnaLabelIsNeocortex(a[0]));
@@ -451,14 +450,14 @@ describe("SABRA boundary of 2026-10-04 (BNA for the neocortex only)", () => {
       ["Hipp(CA1.pyr)", "BNAG:Hipp/part:HOMBA:10297/cell:pyr"],
       ["PhG", "BNAG:PhG"],
     ];
-    expect(checkUcNaming(legacy.map(([id, descriptor]) => ({ id, descriptor })), SABRA)).toEqual([]);
+    expect(checkLegacyUcNaming(legacy.map(([id, descriptor]) => ({ id, descriptor })), SABRA)).toEqual([]);
   });
 
   it("exempts the pinned Canon's descriptors", () => {
     const snapshot = emptyCanonSnapshot("u7m2q9xa-c1", "t0");
     snapshot.circuits.push({ descriptor: "BNA:223-224", key: "bna:223-224", circuitId: "NAC", subCircuits: [] } as unknown as CanonSnapshot["circuits"][number]);
     const keys = canonDescriptorKeys(snapshot);
-    expect([...keys]).toEqual(["bna:223-224"]);
+    expect([...keys]).toEqual(["bna_223_224"]);
     expect(neo([["NAC", "BNA:223-224"]], keys)).toEqual([]);
     expect(neo([["GP", "BNA:221-222"]], keys).join("\n")).toContain("`BNA:221-222` (GP) is not neocortex");
   });

@@ -122,12 +122,8 @@
 <p>公式テンプレートの生成だけが失敗した場合、CoBRAC 形式の xlsx とグラフがそろった状態でジョブが完了することがあります。必要な形式がそろっているかは、ジョブの状態だけでなく出力で確認してください。完了した結果は、ワーカーが生成条件と一緒に凍結して版にします（4.5）。公式テンプレートの出力ができる前に完了したプロジェクトの扱いは、付録 C に記載しています。</p>
 
 <h3>CSV の形式</h3>
-<p><code>Project.csv</code> に書く BRA version は <code>CoBRAC-v1-1</code> です。v1-0 からの列の変更は末尾への追加だけで、v1-0 のすべての列の位置は変わりません。追加した列は次のとおりです。グラフは v1-0 と v1-1 の CSV を列名で読みます。</p>
-<ul>
-  <li>References：Literature type と Alternative URL</li>
-  <li>Circuits.csv：UC Descriptor の後ろに Sub-Circuits と Uniform</li>
-  <li>Connections.csv：Pointers on figure の後ろに、2 つの関係と論文中の表記</li>
-</ul>
+<p><code>Project.csv</code> に書く BRA version は <code>CoBRAC-v1-2</code> です。<code>Circuits.csv</code> の列は Circuit ID、Source of ID、Names、Transmitter、Modulation Type、Comments、Sub-Circuits、Uniform の順です。Circuit ID の欄には記述子の形の Circuit ID を、Names の欄にはラベルを書き、正式名と同義語は Comments の先頭の行に <code>Names: …</code> として書きます（2.11）。UC Descriptor の列はありません。</p>
+<p>グラフは <code>CoBRAC-v1-0</code>〜<code>v1-2</code> の CSV を列名で読みます。UC Descriptor を持つ古いプロジェクトの形は付録 C にあります。</p>
 
 <h3>公式テンプレートへの書き込み</h3>
 <ul>
@@ -136,9 +132,9 @@
   <li><b>Reference ID</b>：テンプレートは BibTeX のキーから Reference ID を作ります（<code>Schultz_1997a</code> → <code>Schultz, 1997a</code>）。そこで CoBRAC の ID ごとに、筆頭著者と年からキーを作ります（重なれば次の文字を付けます）。書き込む自由な文章の中の引用も、同じ ID にそろえます。</li>
   <li><b>BibTeX</b>：テンプレートの正規表現に合わせ、1 項目ごとに改行し、<code>=</code> の前後に空白を置きます。ジョブの最後に、ワーカーが DOI を Crossref で、PMID だけの文献を PubMed で照会し、結果を書誌の記録に残します。記録がなければ、<code>references.json</code> と文献の照合の結果から作ります。</li>
   <li><b>雑誌名</b>：テンプレートは雑誌名をその雑誌一覧（AdminOnly の A 列）と完全一致で比べ、一覧にない名前の Journal score を 0 にします（接続の Credibility rating も 0 になります）。そこで、大文字と小文字、波括弧、先頭の The、<code>&amp;</code> と and、記号だけが違う名前は、一覧の表記で書きます（<code>The Journal of Neuroscience</code> → <code>Journal of Neuroscience</code>、<code>PLOS ONE</code> → <code>{PLoS} {ONE}</code>）。一覧にない雑誌は書誌の記録どおりに書き、変換の注記に挙げます。</li>
-  <li><b>DHBA の列</b>：テンプレート自身が持つ WholeBIF の Circuits のレコード（Source of ID が <code>DHBA</code>）を、DHBA のオントロジーとして使います。これは HOMBA の <code>graph_order</code> とは別の番号です。1 つの DHBA 項にアンカーした UC はそのレコードの値を、DHBA 項より細かい UC はその項の graph_order に小数を足した値を書きます。BNA にアンカーした回路、ROI のレコード、UC Descriptor のない回路は空にします。</li>
+  <li><b>DHBA の列</b>：テンプレート自身が持つ WholeBIF の Circuits のレコード（Source of ID が <code>DHBA</code>）を、DHBA のオントロジーとして使います。これは HOMBA の <code>graph_order</code> とは別の番号です。1 つの DHBA 項にアンカーした UC はそのレコードの値を、DHBA 項より細かい UC はその項の graph_order に小数を足した値を書きます。BNA にアンカーした回路、ROI のレコード、アンカーを読めない回路は空にします。</li>
 </ul>
-<p>テンプレートに書く場所のないもの（UC Descriptor、facet、<code>BNA</code>、CoBRAC の文献の検査など）と、テンプレートの上流に依頼する追加は、別のメモで管理されています。</p>
+<p>テンプレートに書く場所のないもの（ラベル、<code>BNA</code>、CoBRAC の文献の検査など）と、テンプレートの上流に依頼する追加は、別のメモで管理されています。</p>
 
 <h3>実装</h3>
 <ul>
@@ -155,7 +151,7 @@
   <tbody>
     <tr><td>Project</td><td>A2 Contributor、B2 Project ID、C2 List of contributors、D2 Description、B5〜B8 Review End Line</td><td>E2 BRA version <code>Template-v2-3.bra</code></td></tr>
     <tr><td>References</td><td>D DOI（なければ空）、E BibTeX、F Literature type、K Alternative URL（DOI がないときだけ）、L Contributor、M Project ID</td><td>A Reference ID、B / C リンク、G〜J、N〜W</td></tr>
-    <tr><td>Circuits</td><td>2 段目（最初の入力欄）は ROI のレコード。A Circuit ID、B Source of ID、C Names、D〜R DHBA の graph_order・名前・Lv.2〜14、S Sub-Circuits、U Uniform、V Transmitter、W Modulation Type、AA Comments（+ <code>UC Descriptor: …</code>）、AB Contributor、AC Project ID</td><td>T、X〜Z は空。AD〜AM、AO</td></tr>
+    <tr><td>Circuits</td><td>2 段目（最初の入力欄）は ROI のレコード。A Circuit ID、B Source of ID、C Names、D〜R DHBA の graph_order・名前・Lv.2〜14、S Sub-Circuits、U Uniform、V Transmitter、W Modulation Type、AA Comments（先頭に <code>Names: …</code>）、AB Contributor、AC Project ID</td><td>T、X〜Z は空。AD〜AM、AO</td></tr>
     <tr><td>Connections</td><td>A sCID、B / C 関係と表記、D rCID、E / F 関係と表記、H Comments、I Reference ID、J Taxon、K 測定法、L / M Pointers、AE Contributor、AF Project ID（文献ごとに 1 レコード）</td><td>G、N は空。O〜AD、AG〜AP</td></tr>
     <tr><td>FRG</td><td>AC Node ID、AD Subnodes、AE Circuit ID、AF Projected Circuits、BA Capability&amp;Mechanism（Capability、<code>&lt;&lt;mechanism to realize the capability&gt;&gt;</code>、Mechanism、<code>&lt;&lt;mechanism realized by grainest coding scheme&gt;&gt;</code> の順。coding scheme は CoBRAC にないので空）、BC Implementation（UC のレコード）、BG Requirements Realization、BI Requirements、BK Output Semantics、BM Comments</td><td>A〜AB、AG〜AZ（Region Category・Interface・Implementation は数式）、BB、BD〜BF、BH、BJ、BL、BN〜BX</td></tr>
   </tbody>

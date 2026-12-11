@@ -641,8 +641,8 @@ describe("Canon constraints in the phase pipeline", () => {
     const snapshot = mergeCanon(base, inc, diffCanon(base, inc), {}, 1, "t1");
     const nac = snapshot.circuits.find((c) => c.circuitId === "NAC")!;
     nac.status = "collection";
-    nac.subCircuits = ["bna:223-224/part:homba:10341"];
-    snapshot.circuits.push({ ...nac, key: "bna:223-224/part:homba:10341", descriptor: "BNA:223-224/part:HOMBA:10341", circuitId: "NAC(shell)", names: "NAC(shell)", status: "uniform", subCircuits: [] });
+    nac.subCircuits = ["bna_223_224.part~homba_10341"];
+    snapshot.circuits.push({ ...nac, key: "bna_223_224.part~homba_10341", descriptor: "BNA:223-224/part:HOMBA:10341", circuitId: "NAC(shell)", names: "NAC(shell)", status: "uniform", subCircuits: [] });
     const info: CanonRunInfo = { canonId: "u7m2q9xa-c1", name: "Reward", policy: "", revision: 1 };
     return { snapshot, info };
   }
@@ -653,7 +653,7 @@ describe("Canon constraints in the phase pipeline", () => {
     const looked: string[] = [];
     const deps: CheckDeps = { ...depsOf(), canon: canonWithCollectionNac(), verifyReferences: async (refs) => (looked.push(...refs.map((r) => r.id)), []) };
     const r = await checkPhase("HCD", p, deps, { hcd: null, frg: null });
-    expect(r.errors.some((e) => e.startsWith('Canon "Reward" rev 1: `bna:223-224` is a Collection in the Canon but a UC here; use the Canon\'s choice (make it a Collection and connect its Sub-Circuits)'))).toBe(true);
+    expect(r.errors.some((e) => e.startsWith('Canon "Reward" rev 1: `bna_223_224` is a Collection in the Canon but a UC here; use the Canon\'s choice (make it a Collection and connect its Sub-Circuits)'))).toBe(true);
     expect(looked).toEqual([]);
     const report = JSON.parse(readFileSync(p.referenceCheck, "utf8"));
     expect(report.references[0].notes[0]).toContain("checked in Canon u7m2q9xa-c1 rev 1");
@@ -673,8 +673,8 @@ describe("Canon constraints in the phase pipeline", () => {
     const canon = canonWithCollectionNac();
     const legacy = { ...canon, info: { ...canon.info, constraintMode: "advisory" } as CanonRunInfo, onNotes: async (n: string[]) => void notes.push(n) };
     const r = await checkPhase("HCD", p, { ...depsOf(), canon: legacy }, { hcd: null, frg: null });
-    expect(r.errors.some((e) => e.startsWith('Canon "Reward" rev 1: `bna:223-224` is a Collection in the Canon'))).toBe(true);
-    expect(notes.flat().some((n) => n.includes("`bna:223-224` is a Collection"))).toBe(false);
+    expect(r.errors.some((e) => e.startsWith('Canon "Reward" rev 1: `bna_223_224` is a Collection in the Canon'))).toBe(true);
+    expect(notes.flat().some((n) => n.includes("`bna_223_224` is a Collection"))).toBe(false);
   });
 });
 
