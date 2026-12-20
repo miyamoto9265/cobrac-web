@@ -14,11 +14,12 @@ import { schemasSha256 } from "../src/versions.js";
 
 /**
  * schemasSha256 without the hypothesis key: what projects without hypothesis mode are shown (the schemas of v0.31.0,
- * then with the BIF keys `modelled`, `reason` and `candidateIds` of harness rules 3)
+ * then with the BIF keys `modelled`, `reason` and `candidateIds` of harness rules 3, then with the uc.json `label` of the
+ * Circuit ID rules of 2026-12-11)
  */
-const SCHEMAS_STRICT = "c1d6b77bb77c3b5a23a347bbe791645e2c5d1bab37c3157f0387bf669640ceee";
-/** schemasSha256 of the schemas with the hypothesis key (v0.32.0, then with the BIF keys of harness rules 3; shown to hypothesis-mode projects) */
-const SCHEMAS_WITH_HYPOTHESIS = "e0acb0789b5cb63d19972ed94ccbdd7169256490684fd92118f30be8aad493bf";
+const SCHEMAS_STRICT = "135ba654a21773de84f5472580be3e87b8eec92558b6a27ca1bcca571fa7e8d0";
+/** schemasSha256 of the schemas with the hypothesis key (v0.32.0, then with the BIF keys of harness rules 3 and the uc.json `label`; shown to hypothesis-mode projects) */
+const SCHEMAS_WITH_HYPOTHESIS = "58e817f1da14a7ec7790315c655a26d1a68500cbe335e40f1f2e1450056339d7";
 
 const scope = (id: string): HypothesisScope => ({ id, claims: ["existence", "sign"], target: { kind: "items", circuitIds: ["IO"], gnIds: [] }, jobId: "job_2", createdAt: "2026-10-06T00:00:00.000Z" });
 

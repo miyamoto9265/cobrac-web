@@ -115,13 +115,13 @@
     <tr><td>QC-03-03</td><td>値がすべて英語</td><td>CoBRAC</td><td>自動修正</td></tr>
     <tr><td>QC-03-04</td><td><code>report.md</code> に <code>## HCD</code> の節がある</td><td>CoBRAC</td><td>差し戻し</td></tr>
     <tr><td>QC-03-05</td><td>プロジェクト名に改行や制御文字がなく、200 文字以内。TLF in ROI の形かどうかは確かめない</td><td>CoBRAC</td><td>差し戻し</td></tr>
-    <tr><td>QC-03-06</td><td>Circuit ID と UC Descriptor が重複しない</td><td>Master 103</td><td>差し戻し</td></tr>
-    <tr><td>QC-03-07</td><td>Circuit ID の文字が英数字と <code>. _ ~ - / + ( )</code> だけ</td><td>CoBRAC</td><td>差し戻し</td></tr>
+    <tr><td>QC-03-06</td><td>Circuit ID（正規化した形）とラベルが重複しない</td><td>Master 103</td><td>差し戻し</td></tr>
+    <tr><td>QC-03-07</td><td>Circuit ID の文字が英数字と <code>. _ ~</code> だけ（ラベルは <code>- / + ( )</code> も使える）</td><td>CoBRAC</td><td>差し戻し</td></tr>
     <tr><td>QC-03-08</td><td><code>ROI_</code> で始まる ID を使わない</td><td>Master 105</td><td>差し戻し</td></tr>
     <tr><td>QC-03-09</td><td>Names が SABRA の正式名で始まる</td><td>CoBRAC</td><td>自動修正</td></tr>
-    <tr><td>QC-03-10</td><td>Source of ID が 1 つの値で、Descriptor と合う</td><td>Master 107 / 108（値 <code>BNA</code> は CoBRAC の拡張）</td><td>自動修正</td></tr>
-    <tr><td>QC-03-11</td><td>UC Descriptor があり、文法どおりで正規形</td><td>CoBRAC</td><td>自動修正</td></tr>
-    <tr><td>QC-03-12</td><td>Circuit ID が Descriptor と対応する（SABRA の略称、括弧の項目、左右）</td><td>CoBRAC</td><td>差し戻し</td></tr>
+    <tr><td>QC-03-10</td><td>Source of ID が 1 つの値で、Circuit ID と合う</td><td>Master 107 / 108（値 <code>BNA</code> は CoBRAC の拡張）</td><td>自動修正</td></tr>
+    <tr><td>QC-03-11</td><td>Circuit ID が文法どおりで、決まった順に並ぶ</td><td>CoBRAC</td><td>自動修正</td></tr>
+    <tr><td>QC-03-12</td><td>ラベルが Circuit ID と対応する（SABRA の略称、括弧の項目、左右）</td><td>CoBRAC</td><td>差し戻し</td></tr>
     <tr><td>QC-03-13</td><td>新皮質は BNA、それ以外は DHBA という境界を守る</td><td>CoBRAC</td><td>差し戻し</td></tr>
     <tr><td>QC-03-14</td><td>より細かい UC に分けた回路を UC のまま残さない（Collection にする）</td><td>CoBRAC</td><td>差し戻し</td></tr>
     <tr><td>QC-03-15</td><td>Collection に Sub-Circuits が 1 件以上ある</td><td>Master 120</td><td>差し戻し</td></tr>

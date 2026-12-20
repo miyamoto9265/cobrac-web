@@ -219,6 +219,7 @@ async function main() {
   // --- codex ----------------------------------------------------------------
   runState.research = isResearchMode(project);
   runState.harnessRules = project.harnessRules ?? 0;
+  runState.circuitIdRules = project.circuitIdRules;
   runState.evidence = evidenceSettingsOf(project);
   // the lit tools are on in every BRA run (quotes, PMIDs); research mode only adds the survey step
   const codex = createEngine(resolveModelSettings(project).model, apiKey, rcsConn, { lit: true });
@@ -880,6 +881,7 @@ async function acceptPhase(phase: Phase, project: ProjectRecord, ctx: PhaseConte
     canon: runState.canonRun ? { ...runState.canonRun, onNotes: logCanonNotes } : undefined,
     sabraBoundary: project.sabraBoundary,
     harnessRules: project.harnessRules,
+    circuitIdRules: project.circuitIdRules,
     ...(isHypothesisMode(runState.evidence) ? { evidence: { ...runState.evidence, researchMode: runState.research } } : {}),
     onMetaAccepted: (meta) => adoptMeta(project, meta),
     translate: translator ?? undefined,
@@ -1087,7 +1089,7 @@ async function prepareCanon(project: ProjectRecord) {
     if (!snapshot) throw new Error(`revision ${revision} is missing`);
     const info: CanonRunInfo = { canonId: meta.canonId, name: meta.name, policy: meta.policy, revision };
     await mkdir(dir, { recursive: true });
-    for (const [name, text] of Object.entries(canonAgentFiles(snapshot, info, projectId))) await writeFile(join(dir, name), text, "utf8");
+    for (const [name, text] of Object.entries(canonAgentFiles(snapshot, info, projectId, project.circuitIdRules))) await writeFile(join(dir, name), text, "utf8");
     runState.canonRun = { snapshot, info };
     await log(`Canon "${meta.name}" revision ${revision}: the agent follows its definitions (files in ${CANON_AGENT_DIR}/).`, {
       i18n: "sys.canonLoaded",

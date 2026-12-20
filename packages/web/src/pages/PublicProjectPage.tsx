@@ -2,6 +2,7 @@ import { ArrowLeft, Copy, Globe, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { PublicProjectDetail } from "@cobrac/shared";
+import { isDescriptorId } from "@cobrac/shared";
 import { HelpTip } from "../components/HelpTip";
 import { Markdown } from "../components/Markdown";
 import { useI18n, useT } from "../i18n";
@@ -14,16 +15,19 @@ import { workspacePath } from "./ProjectWorkspacePage";
 
 interface CircuitRow {
   id: string;
+  /** The UC Descriptor (projects before 2026-12-11) or the label (later ones, whose Circuit ID is the descriptor) */
   descriptor: string;
   kind: "uniform" | "collection";
   names: string;
 }
 
+type Entry = { circuitId?: string; descriptor?: string; label?: string; names?: string };
+
 function parseCircuits(ucJson: string | null): CircuitRow[] {
   if (!ucJson) return [];
   try {
-    const j = JSON.parse(ucJson) as { ucs?: { circuitId?: string; descriptor?: string; names?: string }[]; collections?: { circuitId?: string; descriptor?: string; names?: string }[] };
-    const row = (kind: CircuitRow["kind"]) => (u: { circuitId?: string; descriptor?: string; names?: string }) => ({ id: u.circuitId ?? "", descriptor: u.descriptor ?? "", names: u.names ?? "", kind });
+    const j = JSON.parse(ucJson) as { ucs?: Entry[]; collections?: Entry[] };
+    const row = (kind: CircuitRow["kind"]) => (u: Entry) => ({ id: u.circuitId ?? "", descriptor: u.descriptor || u.label || "", names: u.names ?? "", kind });
     return [...(j.collections ?? []).map(row("collection")), ...(j.ucs ?? []).map(row("uniform"))].filter((r) => r.id);
   } catch {
     return [];
@@ -55,6 +59,8 @@ export function PublicProjectPage() {
   }, [projectId]);
 
   const circuits = useMemo(() => parseCircuits(uc), [uc]);
+  // projects from 2026-12-11 have no UC Descriptor: their Circuit ID is the descriptor and they keep a short label
+  const circuitsHaveLabels = useMemo(() => isDescriptorId(circuits.find((r) => r.kind === "uniform")?.id ?? ""), [circuits]);
 
   const clone = async () => {
     setBusy(true);
@@ -128,7 +134,7 @@ export function PublicProjectPage() {
                 <thead className="bg-slate-50 text-left text-[11px] uppercase tracking-wide text-slate-500">
                   <tr>
                     <th className="px-4 py-1.5">Circuit ID</th>
-                    <th className="px-4 py-1.5">UC Descriptor</th>
+                    <th className="px-4 py-1.5">{circuitsHaveLabels ? "Label" : "UC Descriptor"}</th>
                     <th className="px-4 py-1.5">Uniform</th>
                     <th className="px-4 py-1.5">Names</th>
                   </tr>

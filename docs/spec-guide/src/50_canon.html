@@ -18,12 +18,12 @@
   <div class="card"><div class="h">単位ごとに粒度を選べる</div>ネットワーク水準の粗い単位と、層や細胞種の水準の細かい単位を並べて持てます。目的の違う BRA 群を、無理に 1 つの粒度へ押し込みません。</div>
 </div>
 <p class="small">※ 本節の説明は、Canon の仕様から読み取れる範囲で整合単位の考え方を整理したものです。コンセプトそのものの定義は、山川氏の原典の資料を参照してください。</p>
-<p>第 2 部の命名規則（UC Descriptor）は「同じ集団かどうか」を判定できるようにするものです。整合単位は「同じ集団なら定義も同じであるべき範囲」を決めるものです。両者は組になって働きます。</p>
+<p>第 2 部の命名規則（Circuit ID）は「同じ集団かどうか」を判定できるようにするものです。整合単位は「同じ集団なら定義も同じであるべき範囲」を決めるものです。両者は組になって働きます。</p>
 
 <h2 id="s5-2">5.2 Canon の定義</h2>
 <div class="box def">
   <div class="h">Canon の定義</div>
-  <p>Canon は、1 人の利用者のプロジェクトのうち、<b>回路の定義が一致していなければならないものの集合</b>です。Canon の中では、同じ UC Descriptor は、同じ Uniform / Collection の区別と同じ分解（Sub-Circuits）を持ちます。プロジェクトをまたぐ接続では、送り手が Uniform であり続けます。Uniform かどうかは、Canon の外では HCD ごとに決まり（2.9）、Canon の中では固定されます。異なる Canon は異なる粒度を選べます。たとえば、ネットワーク水準の粗い Canon と、層の水準の細かい Canon を並べて持てます。なお「Canon」という名前は仮のものです。</p>
+  <p>Canon は、1 人の利用者のプロジェクトのうち、<b>回路の定義が一致していなければならないものの集合</b>です。Canon の中では、同じ Circuit ID は、同じ Uniform / Collection の区別と同じ分解（Sub-Circuits）を持ちます。プロジェクトをまたぐ接続では、送り手が Uniform であり続けます。Uniform かどうかは、Canon の外では HCD ごとに決まり（2.9）、Canon の中では固定されます。異なる Canon は異なる粒度を選べます。たとえば、ネットワーク水準の粗い Canon と、層の水準の細かい Canon を並べて持てます。なお「Canon」という名前は仮のものです。</p>
 </div>
 <div class="box">
   <div class="h">中身が変わるときの原則</div>
@@ -49,7 +49,7 @@
   <thead><tr><th style="width:24%">整合単位の要素</th><th>Canon での実装</th></tr></thead>
   <tbody>
     <tr><td><b>単位の範囲</b></td><td>Canon の参加プロジェクト。1 つのプロジェクトが入れる Canon は 1 つだけ（5.3）。</td></tr>
-    <tr><td><b>整合させる内容</b></td><td>スナップショットの<b>共有層</b>。正規化した UC Descriptor をキーにした回路（Circuit ID、正式名、Uniform / Collection、Sub-Circuits、伝達物質、修飾、Source of ID、Output Semantics）、Descriptor のないグループ、接続、BIF、文献（5.4）。</td></tr>
+    <tr><td><b>整合させる内容</b></td><td>スナップショットの<b>共有層</b>。正規化した Circuit ID をキーにした回路（ラベル、正式名、Uniform / Collection、Sub-Circuits、伝達物質、修飾、Source of ID、Output Semantics）、複数の単位をまとめたグループ、接続、BIF、文献（5.4）。</td></tr>
     <tr><td><b>整合させない内容</b></td><td><b>役割層</b>。プロジェクトごとの ROI 内外、Interface、機能項目、FRG。TLF に依存する機能や役割はプロジェクト側に残す。仮説（仮説モード）も共有層に入れない。</td></tr>
     <tr><td><b>単位ごとの粒度</b></td><td>Canon ごとの<b>粒度方針</b>（一文。例「新皮質は野 × 投射クラス（IT/PT/CT）、皮質下は核全体」）。Canon にまだない回路は、エージェントがこの方針に沿って作る。</td></tr>
     <tr><td><b>整合の基準</b></td><td><b>rev</b>。Canon の中身は PR の承認でだけ変わり、承認のたびに不変のスナップショット（rev n+1）ができる。例外は種から作る rev 1 と、問題を付ける・決着させるときの rev（5.13）。rev 0 は空。</td></tr>
@@ -101,8 +101,8 @@
   <g font-size="8.7" fill="#1f2937">
     <rect x="28" y="66" width="214" height="94" rx="5" fill="#fff" stroke="#a7d8d1"/>
     <text x="38" y="82" font-weight="800" fill="#0f766e">回路 circuits</text>
-    <text x="38" y="97">キー：正規化した UC Descriptor</text>
-    <text x="38" y="111">Circuit ID・正式名</text>
+    <text x="38" y="97">キー：正規化した Circuit ID</text>
+    <text x="38" y="111">ラベル・正式名</text>
     <text x="38" y="125">Uniform / Collection・Sub-Circuits</text>
     <text x="38" y="139">伝達物質・修飾・Source of ID</text>
     <text x="38" y="153">Output Semantics</text>
@@ -118,7 +118,7 @@
     <text x="468" y="97">キー：Reference ID</text>
     <text x="468" y="111">DOI・PMID・題名・照合状態</text>
     <text x="468" y="132" font-weight="800" fill="#0f766e">groups</text>
-    <text x="468" y="147">Descriptor のない Collection</text>
+    <text x="468" y="147">複数の単位をまとめた Collection</text>
     <text x="468" y="158" font-size="8.2">（キー <tspan font-family="JetBrains Mono, monospace">group:&lt;Circuit ID&gt;</tspan>）</text>
   </g>
   <rect x="16" y="180" width="648" height="92" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
@@ -141,7 +141,7 @@
 <figcaption><b>図 5.1</b>　Canon のスナップショット。共有層は Canon の中で 1 つに決まり、役割層はプロジェクトごとに持つ</figcaption>
 </figure>
 <ul>
-  <li><b>回路</b>は、正規化した UC Descriptor をキーにします（第 2 部）。プロジェクトの JSON では接続を Circuit ID で書くので、push のときに Descriptor に解決します。Descriptor のない UC は取り込まれず、その旨が一覧で示されます。</li>
+  <li><b>回路</b>は、正規化した Circuit ID をキーにします（第 2 部）。UC Descriptor を持つ古いプロジェクトでは、接続を短い Circuit ID で書いているので、push のときに UC Descriptor に解決し、現在の形の Circuit ID にしてから照合します（付録 C）。記述子の形でない UC は取り込まれず、その旨が一覧で示されます。</li>
   <li><b>接続</b>は、送り手・受け手・Reference ID の組をキーにし、文献の欄と引用文の照合状態を持ちます。<b>文献</b>は Reference ID をキーにし、照合状態を持ちます。</li>
   <li>すべてのエントリは<b>来歴</b>を持ちます。来歴には、どのプロジェクトのどの rev から、どの PR で入ったかを記録し、別の Canon を経由したときはその Canon と rev も記録します。あわせて、そのエントリを push したプロジェクトの一覧も持ちます。</li>
   <li>エントリの状態は、有効（<code>valid</code>）、要注意（<code>flagged</code>。Collection に変わった回路に接続が残っているときや、未解決の問題が付いたとき）、無効（<code>invalidated</code>）のどれかです。問題（5.13）は rev の <code>issues</code> に記録し、問題が届くエントリには <code>issueIds</code> を付けます。</li>
@@ -178,7 +178,7 @@
   <thead><tr><th style="width:22%">ファイル</th><th>内容</th></tr></thead>
   <tbody>
     <tr><td><code>README.md</code></td><td>Canon の名前・ID・rev、粒度方針、ファイルの説明</td></tr>
-    <tr><td><code>circuits.json</code></td><td>Canon のすべての回路（Circuit ID、UC Descriptor、正式名、<code>uniform</code>、Sub-Circuits、性質、Output Semantics、状態、未解決の問題 <code>problems</code>）</td></tr>
+    <tr><td><code>circuits.json</code></td><td>Canon のすべての回路（Circuit ID、ラベル、正式名、<code>uniform</code>、Sub-Circuits、性質、Output Semantics、状態、未解決の問題 <code>problems</code>）</td></tr>
     <tr><td><code>connections.json</code></td><td>UC どうしの接続（論文ごとに 1 件。文献の欄と引用文の照合状態付き。<code>quoteCheck</code> が <code>verified</code> で始まれば照合済み。状態と <code>problems</code> 付き）</td></tr>
     <tr><td><code>references.json</code></td><td>Canon の文献（<code>check</code> が <code>verified</code> なら照合済み。状態と <code>problems</code> 付き）</td></tr>
     <tr><td><code>relevant.json</code></td><td>このプロジェクトがすでに使っている回路と、同じアンカーの回路（親・子・兄弟）の Circuit ID。該当があるときだけ置く</td></tr>
@@ -269,11 +269,11 @@
 <table class="compact">
   <thead><tr><th style="width:7%">コード</th><th style="width:9%">重さ</th><th>内容</th><th style="width:34%">承認での扱い</th></tr></thead>
   <tbody>
-    <tr><td><b>C1</b></td><td class="err">エラー</td><td>同じ Descriptor が、片方で Uniform、もう片方で Collection</td><td>取り込む側の定義を採ることでだけ解決できる</td></tr>
+    <tr><td><b>C1</b></td><td class="err">エラー</td><td>同じ Circuit ID が、片方で Uniform、もう片方で Collection</td><td>取り込む側の定義を採ることでだけ解決できる</td></tr>
     <tr><td><b>C2b</b></td><td class="warn">警告</td><td>Collection の Sub-Circuits が Canon より多い（分解が増える）</td><td>確認して了承する</td></tr>
     <tr><td><b>C2c</b></td><td class="err">エラー</td><td>Collection の分け方が違う</td><td>取り込む側の定義を採ることでだけ解決できる</td></tr>
     <tr><td><b>C3</b></td><td class="err">エラー</td><td>Uniform の回路の隣に、同じアンカーで facet をすべて含み、さらに多く持つ（より細かい）回路がある。side も facet として数える</td><td>ブロック（プロジェクト側で直す）</td></tr>
-    <tr><td><b>C4</b></td><td class="err">エラー</td><td>Circuit ID と Descriptor が 1 対 1 でない（同じ Descriptor に別の ID、同じ ID に別の Descriptor。古い ID は現在の形で比べる）</td><td>ブロック</td></tr>
+    <tr><td><b>C4</b></td><td class="err">エラー</td><td>Circuit ID とラベルが 1 対 1 でない（同じ Circuit ID に別のラベル、同じラベルに別の Circuit ID。古いプロジェクトでは短い Circuit ID をラベルとして比べる）</td><td>ブロック</td></tr>
     <tr><td><b>C5</b></td><td class="err">エラー</td><td>接続の端が Canon で Collection になっている</td><td>ブロック</td></tr>
     <tr><td><b>C6</b></td><td class="err">エラー</td><td>正式名（名前の並びの先頭）が違う</td><td>ブロック</td></tr>
     <tr><td><b>C7</b></td><td class="warn">警告</td><td>伝達物質・修飾・Source of ID が違う</td><td>どちらの値にするか選ぶ</td></tr>
@@ -282,7 +282,7 @@
     <tr><td><b>C8c</b></td><td class="err">エラー</td><td>文献が照合に失敗している</td><td>ブロック</td></tr>
     <tr><td><b>C9b</b></td><td class="warn">警告</td><td>同じ接続が別の書き方になっている</td><td>どちらの値にするか選ぶ</td></tr>
     <tr><td><b>C9c</b></td><td class="err">エラー</td><td>引用文が照合に失敗している</td><td>ブロック</td></tr>
-    <tr><td><b>C12</b></td><td class="warn">警告</td><td>グループ（Descriptor のない Collection）の構成が違う</td><td>どちらの値にするか選ぶ</td></tr>
+    <tr><td><b>C12</b></td><td class="warn">警告</td><td>グループ（複数の単位をまとめた Collection）の構成が違う</td><td>どちらの値にするか選ぶ</td></tr>
     <tr><td><b>C13</b></td><td class="info">情報</td><td>Output Semantics が違う</td><td>どちらの値にするか選べる（承認は止めない）</td></tr>
   </tbody>
 </table>
@@ -322,8 +322,8 @@
 <table class="compact">
   <thead><tr><th style="width:13%">グループ</th><th>検査（コード）</th></tr></thead>
   <tbody>
-    <tr><td>ID</td><td>UC Descriptor の構文（<code>cobrac:uc-descriptor</code>）、Circuit ID の文字（<code>cobrac:circuit-id-chars</code>）、Circuit ID と Descriptor の形の対応（<code>cobrac:circuit-id-form</code>）、Descriptor がなくて取り込まれない UC（<code>cobrac:uc-descriptor</code>）、C4（103）</td></tr>
-    <tr><td>重複と衝突</td><td>衝突 C1（<code>cobrac:canon-status</code>）・C2b / C2c（<code>cobrac:canon-decomposition</code>）・C3（<code>cobrac:canon-hierarchy</code>）・C6（<code>cobrac:canon-name</code>）・C7（<code>cobrac:canon-props</code>）・C12（<code>cobrac:canon-group</code>）・C13、別の Descriptor で既存のエントリと同じ正式名の新しい回路（<code>cobrac:canon-name</code>）、同じアンカーの既存のエントリ（情報）</td></tr>
+    <tr><td>ID</td><td>Circuit ID の構文（<code>cobrac:uc-descriptor</code>）、ラベルの文字（<code>cobrac:circuit-id-chars</code>）、ラベルと Circuit ID の形の対応（<code>cobrac:circuit-id-form</code>）、記述子の形でなく取り込まれない UC（<code>cobrac:uc-descriptor</code>）、C4（103）</td></tr>
+    <tr><td>重複と衝突</td><td>衝突 C1（<code>cobrac:canon-status</code>）・C2b / C2c（<code>cobrac:canon-decomposition</code>）・C3（<code>cobrac:canon-hierarchy</code>）・C6（<code>cobrac:canon-name</code>）・C7（<code>cobrac:canon-props</code>）・C12（<code>cobrac:canon-group</code>）・C13、別の Circuit ID で既存のエントリと同じ正式名の新しい回路（<code>cobrac:canon-name</code>）、同じアンカーの既存のエントリ（情報）</td></tr>
     <tr><td>接続</td><td>C5（送り手 203、受け手 <code>cobrac:collection-end</code>）、未定義の端（202 / 224）、同じ論文での Canon の接続の逆向き、同じ送り手・受け手で興奮性と抑制性が逆、C9b（<code>cobrac:canon-connection</code>）</td></tr>
     <tr><td>根拠</td><td>Reference ID がない（252）、References にない（253）、引用文も図もない（271）、C9c（273）、C8（<code>cobrac:ref-id-unique</code>）、C8b（3）、C8c（<code>cobrac:ref-check</code>）、照合されていない引用文と新しい文献（情報）</td></tr>
     <tr><td>来歴</td><td>push の後で Canon が進んだ、送り元に新しい rev がある、送り元が Canon を抜けた・削除された、影響を受けるほかの参加プロジェクト、プロジェクトで使わなくなった項目</td></tr>

@@ -1,4 +1,5 @@
 import { isRoiCircuitId } from "./bra.js";
+import { circuitNamesOf, circuitsHaveDescriptorIds } from "./harness.js";
 import { col, parseCsvObjects } from "./csv.js";
 import { classifyEdgeSign } from "./edgeSign.js";
 import { markGraphHypotheses } from "./graphHypothesis.js";
@@ -49,6 +50,18 @@ export function buildGraphs(projectId: string, src: GraphSources): { hcd: HcdGra
   const generatedAt = new Date().toISOString();
   // The ROI row (`ROI_<ProjectID>`) and the Collections (Uniform = FALSE) are not nodes
   const allCircuits = parseCsvObjects(src.circuitsCsv).filter((c) => !isRoiCircuitId(stripPrefix(col(c, "Circuit ID"))));
+  // CoBRAC-v1-2 (2026-12-11): the Circuit ID is the descriptor, Names holds the label and the names head Comments
+  const descriptorIds = circuitsHaveDescriptorIds(
+    allCircuits.some((c) => Object.keys(c).some((k) => k.toLowerCase() === "uc descriptor")),
+    allCircuits.map((c) => col(c, "Circuit ID")),
+  );
+  const naming = (c: Record<string, string>) => {
+    const id = stripPrefix(col(c, "Circuit ID"));
+    const { names, comments } = circuitNamesOf({ names: col(c, "Names", "Name"), comments: col(c, "Comments", "Comment") }, descriptorIds);
+    return descriptorIds
+      ? { label: col(c, "Names", "Name") || id, names, comments }
+      : { label: id, ucDescriptor: col(c, "UC Descriptor") || undefined, names, comments };
+  };
   const connections = parseCsvObjects(src.connectionsCsv);
   const frgRows = parseCsvObjects(src.frgCsv);
   const references = src.referencesCsv
@@ -162,13 +175,11 @@ export function buildGraphs(projectId: string, src: GraphSources): { hcd: HcdGra
   const hcdNodes: HcdNode[] = circuits
     .map((c) => {
       const id = stripPrefix(col(c, "Circuit ID"));
-      const comments = col(c, "Comments", "Comment");
+      const { comments, ...named } = naming(c);
       const f = frgByUcId.get(id);
       return {
         id,
-        label: id,
-        ucDescriptor: col(c, "UC Descriptor") || undefined,
-        names: col(c, "Names", "Name"),
+        ...named,
         sourceOfId: col(c, "Source of ID"),
         transmitter: col(c, "Transmitter"),
         modulationType: col(c, "Modulation Type"),
@@ -230,10 +241,8 @@ export function buildGraphs(projectId: string, src: GraphSources): { hcd: HcdGra
 
   const collectionRows = allCircuits.filter(isCollectionRow).map((c) => ({
     id: stripPrefix(col(c, "Circuit ID")),
-    names: col(c, "Names", "Name"),
-    ucDescriptor: col(c, "UC Descriptor") || undefined,
+    ...naming(c),
     sourceOfId: col(c, "Source of ID"),
-    comments: col(c, "Comments", "Comment"),
     subCircuits: splitList(col(c, "Sub-Circuits")).map(stripPrefix),
   }));
   const subsById = new Map(collectionRows.map((c) => [c.id, c.subCircuits]));

@@ -208,6 +208,8 @@ export interface ProjectRecord {
   sabraBoundary?: "neocortex";
   /** Harness rule set the checks follow (`HARNESS_RULES`: ROI elements and side, reused-quote warnings): set on projects created from v0.25.0; absent on older ones, which are checked as before */
   harnessRules?: number;
+  /** Circuit ID rules: `descriptor` (the Circuit ID is the anchor + facets, the short name is the label) on projects created from 2026-12-11; absent on older ones (short Circuit IDs with UC Descriptors) */
+  circuitIdRules?: "descriptor";
   /**
    * How the project treats evidence (hypothesis.ts): absent or `strict` = literature-supported evidence only;
    * `hypothesis` = hypotheses marked as such are allowed inside `hypothesisScopes`. Read by the worker; separate from
@@ -414,8 +416,9 @@ export type EdgeSign = "excitatory" | "inhibitory" | "modulatory" | "unknown";
 
 export interface HcdNode {
   id: string; // Circuit ID without prefix
+  /** Short name drawn in the graph: the label from Names (CoBRAC-v1-2, 2026-12-11), else the Circuit ID */
   label: string;
-  /** UC Descriptor (Circuits.csv of projects made before the naming convention have none) */
+  /** UC Descriptor of an older project (CoBRAC-v1-1; none before the naming convention, none from 2026-12-11 when the Circuit ID is the descriptor) */
   ucDescriptor?: string;
   names: string;
   sourceOfId: string;
@@ -457,6 +460,8 @@ export interface HcdEdge {
 /** Collection Circuit (Circuits.csv row with Uniform = FALSE other than the ROI row); not a node of the graph */
 export interface HcdCollection {
   id: string;
+  /** Short name for people (see HcdNode.label) */
+  label: string;
   names: string;
   ucDescriptor?: string;
   sourceOfId: string;

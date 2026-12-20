@@ -72,6 +72,7 @@ export function canonHcdGraph(stored: CanonSnapshot): HcdGraph {
     const g = c ? null : groups.find((x) => x.key === key);
     return {
       id: idOf.get(key) ?? key,
+      label: idOf.get(key) ?? key,
       names: c?.names ?? g?.names ?? "",
       ucDescriptor: c?.descriptor,
       sourceOfId: c?.sourceOfId ?? "",

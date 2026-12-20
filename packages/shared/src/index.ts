@@ -52,3 +52,4 @@ export * from "./hypothesisInput.js";
 export * from "./hypothesisVersion.js";
 export * from "./graphHypothesis.js";
 export * from "./braes.js";
+export * from "./ucNamingLegacy.js";

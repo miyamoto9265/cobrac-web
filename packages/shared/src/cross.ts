@@ -271,11 +271,11 @@ export function checkCross(hcd: HcdModel, frg: FrgModel, opts: CheckCrossOptions
 
   for (const u of hcd.ucs) {
     if (u.roi !== "roi" || !u.descriptor) continue;
-    const anchor = u.descriptor.split("/")[0];
     const parsed = parseUcDescriptor(u.descriptor);
-    const faceted = "errors" in parsed ? u.descriptor.includes("/") : parsed.descriptor.facets.length > 0;
-    if (anchor.includes("&")) add("X9", u.id, `[U.${u.id}] spans several SABRA units (${u.descriptor}); check whether the literature separates them into UCs`);
-    else if (anchor.startsWith("BNAG:") && !faceted)
+    if ("errors" in parsed) continue;
+    const { anchors, facets } = parsed.descriptor;
+    if (anchors.length > 1) add("X9", u.id, `[U.${u.id}] spans several SABRA units (${u.descriptor}); check whether the literature separates them into UCs`);
+    else if (anchors[0]?.kind === "bnag" && !facets.length)
       add("X9", u.id, `[U.${u.id}] is a whole gyrus-level BNA group (${u.descriptor}); check whether its BNA areas (or parts) have different inputs, outputs or Output Semantics`);
   }
 

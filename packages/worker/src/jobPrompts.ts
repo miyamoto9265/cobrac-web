@@ -47,18 +47,25 @@ export async function rawPhaseSpec(phase: Phase): Promise<string> {
     let spec = (await readFile(join(env.promptsDir, "phases", `${phase}.md`), "utf8"))
       .replaceAll("{P}", projectId)
       .replaceAll("{MIN_QUOTE_WORDS}", String(DEFAULT_BRA_RULES.minQuoteWords));
+    if (spec.includes("{UC_NAMING}")) spec = spec.replace("{UC_NAMING}", (await ucNamingSpec()).trim());
     if (phase === "HCD" && runState.harnessRules >= 1) spec += `\n\n${(await readFile(join(env.promptsDir, "phases", "HCD_roi_rules.md"), "utf8")).replaceAll("{P}", projectId).trim()}\n`;
     if (phase === "FRG" && runState.harnessRules >= 2) spec += `\n\n${(await readFile(join(env.promptsDir, "phases", "FRG_gn_rules.md"), "utf8")).replaceAll("{P}", projectId).trim()}\n`;
     if (phase === "HCD") spec += runState.planNote;
-    if (phase === "HCD" && runState.canonRun) spec += canonSpecNote(runState.canonRun.info);
+    if (phase === "HCD" && runState.canonRun) spec += canonSpecNote(runState.canonRun.info, runState.circuitIdRules);
     if (phase === "HCD" && !runState.rcs) {
       spec +=
         "\n\nNote for this run: the RCS MCP server is not available. Still anchor every UC on a SABRA unit from your best knowledge " +
-        `(HOMBA/DHBA or BNA IDs), keep UC Descriptors and Circuit IDs in the same format, and state in ${PROJECT_FILES.decisionLog} that the anchors were not checked with RCS.\n`;
+        `(HOMBA/DHBA or BNA IDs), keep ${runState.circuitIdRules === "descriptor" ? "Circuit IDs and labels" : "UC Descriptors and Circuit IDs"} in the same format, and state in ${PROJECT_FILES.decisionLog} that the anchors were not checked with RCS.\n`;
     }
     specCache.set(phase, spec);
   }
   return specCache.get(phase)!;
+}
+
+/** The UC naming rules of this project: the current ones, or the older short Circuit IDs for projects created before 2026-12-11. */
+async function ucNamingSpec(): Promise<string> {
+  const file = runState.circuitIdRules === "descriptor" ? "HCD_naming.md" : "HCD_naming_legacy.md";
+  return (await readFile(join(env.promptsDir, "phases", file), "utf8")).replaceAll("{P}", projectId);
 }
 
 async function researchModeNotes(): Promise<string> {

@@ -124,6 +124,7 @@ def process_circuits(csv_dir: str, contributor: str, project_id: str) -> pd.Data
     元の列構成: A Circuit ID / B Source of ID / C Names /
                 D Transmitter / E Modulation Type / F Comments / G UC Descriptor /
                 H Sub-Circuits / I Uniform（H・I は CoBRAC-v1-1 から。無い CSV は空欄・TRUE とみなす）
+                CoBRAC-v1-2（2026-12-11 から）は G UC Descriptor が無い（Circuit ID が記述子、Names が略称）。
     最初のデータ（シートの 2 段目）は ROI のレコード（ROI_<ProjectID>、Uniform=FALSE、Sub-Circuits に ROI 内の全 Circuit）。
     続いて Collection のレコード（Uniform=FALSE、Sub-Circuits あり）、その後に UC のレコード（Uniform=TRUE、Sub-Circuits 空欄）。
 
@@ -142,7 +143,7 @@ def process_circuits(csv_dir: str, contributor: str, project_id: str) -> pd.Data
         L Comments              (元 F)
         M Contributor           (入力値)
         N Project ID            (入力値)
-        O UC Descriptor         (元 G。BRA の A〜N 列の位置を変えないよう最後に置く)
+        O UC Descriptor         (元 G。BRA の A〜N 列の位置を変えないよう最後に置く。CoBRAC-v1-2 では列を作らない)
     """
     df = pd.read_csv(
         os.path.join(csv_dir, "Circuits.csv"),
@@ -150,7 +151,7 @@ def process_circuits(csv_dir: str, contributor: str, project_id: str) -> pd.Data
         keep_default_na=False,
     )
     n = len(df)
-    descriptor = df.pop("UC Descriptor")
+    descriptor = df.pop("UC Descriptor") if "UC Descriptor" in df.columns else None
     sub_circuits = df.pop("Sub-Circuits") if "Sub-Circuits" in df.columns else pd.Series([""] * n)
     uniform = (
         df.pop("Uniform").map(lambda v: str(v).strip().upper() != "FALSE")
@@ -168,7 +169,8 @@ def process_circuits(csv_dir: str, contributor: str, project_id: str) -> pd.Data
 
     df["Contributor"] = contributor
     df["Project ID"]  = project_id
-    df["UC Descriptor"] = descriptor
+    if descriptor is not None:
+        df["UC Descriptor"] = descriptor
 
     return df
 

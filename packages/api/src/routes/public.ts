@@ -257,6 +257,8 @@ export async function copyProject(u: UserRecord, src: ProjectRecord, teamId: str
     // the copy keeps the original's UCs, so it keeps the original's SABRA boundary too
     ...(src.sabraBoundary ? { sabraBoundary: src.sabraBoundary } : {}),
     ...(src.harnessRules ? { harnessRules: src.harnessRules } : {}),
+    // the copy keeps the original's Circuit IDs, so it keeps their rules too
+    ...(src.circuitIdRules ? { circuitIdRules: src.circuitIdRules } : {}),
     // the copy keeps the original's hypotheses, so it keeps the evidence mode, scopes and share limit that allowed them
     ...(src.evidenceMode ? { evidenceMode: src.evidenceMode } : {}),
     ...(src.hypothesisScopes ? { hypothesisScopes: src.hypothesisScopes } : {}),

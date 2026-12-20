@@ -25,7 +25,8 @@ import { currentCanonSnapshot, type CanonSnapshot } from "./canonMerge.js";
 import { FRG_FILES, HCD_FILES } from "./harness.js";
 import type { QuoteCheck } from "./quotes.js";
 import { BIBLIOGRAPHY_RE, checkCitations, extractCitations, normalizeDoi, normalizePmid, refKey, type RefCheck } from "./references.js";
-import { namesStartWithOfficial, normalizeUcDescriptor, repairFacetValues, sabraOfficialName, type SabraLookup } from "./ucNaming.js";
+import { isDescriptorId, namesStartWithOfficial, normalizeUcDescriptor, repairFacetValues, sabraOfficialName, type SabraLookup } from "./ucNaming.js";
+import { isLegacyUcDescriptor, legacyRepairFacetValues } from "./ucNamingLegacy.js";
 
 /** Check IDs of the catalog that have an automatic fix here. */
 export const AUTO_FIX_CODES = {
@@ -230,9 +231,12 @@ export function autoFixFiles(input: AutoFixFiles, ctx: AutoFixContext = {}): Aut
   const ucs = list(ucJson, "ucs");
   const named = [...ucs.map((u) => ({ u, kind: "" })), ...list(ucJson, "collections").map((u) => ({ u, kind: "Collection " }))];
   // QC-03-11: facet values with characters outside the descriptor's set (`part:oculomotor_region`) → words joined by `-`
+  // the descriptor of an entry: its own key in an older uc.json, else the Circuit ID itself (2026-12-11)
+  const descriptorOf = (u: Record<string, unknown>) => str(u.descriptor) || (isDescriptorId(str(u.circuitId)) ? stripUc(str(u.circuitId)) : "");
   for (const { u, kind } of named) {
+    // only the older key is repaired here: a Circuit ID is referenced from other files, so the agent renames it
     const d = str(u.descriptor);
-    const repaired = d ? repairFacetValues(d) : null;
+    const repaired = d ? (isLegacyUcDescriptor(d) ? legacyRepairFacetValues(d) : repairFacetValues(d)) : null;
     if (repaired) {
       u.descriptor = repaired;
       fix("uc", { code: AUTO_FIX_CODES.descriptor, file: HCD_FILES.uc, where: `${kind}\`${stripUc(str(u.circuitId))}\` descriptor`, before: d, after: repaired });
@@ -241,7 +245,7 @@ export function autoFixFiles(input: AutoFixFiles, ctx: AutoFixContext = {}): Aut
   // QC-03-10: an anchor-only UC has Source of ID DHBA (one HOMBA anchor) or BNA (BNA anchors); a Reference ID that
   // stood there moves to the comments so the citation stays
   for (const u of ucs) {
-    const expected = anchorOnlySourceOfId(str(u.descriptor));
+    const expected = anchorOnlySourceOfId(descriptorOf(u));
     const values = Array.isArray(u.sourceOfId) ? (u.sourceOfId as unknown[]).map(str).filter(Boolean) : [str(u.sourceOfId)];
     const v = values.join(", ");
     if (!expected || v === expected) continue;
@@ -252,7 +256,7 @@ export function autoFixFiles(input: AutoFixFiles, ctx: AutoFixContext = {}): Aut
   }
   for (const { u, kind } of named) {
     const id = stripUc(str(u.circuitId));
-    const descriptor = str(u.descriptor).replace(/\s+/g, "");
+    const descriptor = descriptorOf(u).replace(/\s+/g, "");
     const names = str(u.names);
     if (!descriptor || !names) continue;
     let key = "";
