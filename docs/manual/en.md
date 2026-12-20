@@ -285,7 +285,7 @@ A **team** lets several people work on the same API keys (the team's budget). A 
 Settings, the gear icon next to your email address at the bottom of the sidebar, has:
 
 - **API keys**: the state of each provider (OpenAI, Anthropic, DeepSeek), and registering, changing or deleting your own key
-- **Profile**: display name and Contributor name (written to Project.csv and the xlsx; English is recommended)
+- **Profile**: display name and Contributor name (written to Project.csv and the xlsx; English is recommended). Affiliation and contact e-mail are optional; when filled in, they go into the data paper and the form note of the BRAES set. Write the affiliation in English as department, institution, city, country. An empty contact e-mail means your sign-in e-mail
 - **Default model / reasoning effort / Canon**: starting values for new projects
 - **Change password**
 - **Language**

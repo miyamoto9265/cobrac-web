@@ -626,6 +626,17 @@ describe("project IDs", () => {
           })
         ).status,
       ).toBe(404);
+      // the profile's affiliation and contact e-mail go into the paper and the form memo
+      expect(
+        (await call(A, "PUT", "/users/me", { contactEmail: "not-an-email" }))
+          .status,
+      ).toBe(400);
+      await json(
+        call(A, "PUT", "/users/me", {
+          affiliation: "Dept. of Brain, Univ. of Tokyo, Tokyo, Japan",
+          contactEmail: "author@example.org",
+        }),
+      );
       const r = await json<{ url: string; braesProjectId: string }>(
         call(A, "POST", "/projects/u7m2q9xa-2/artifacts/braes", {
           braesProjectId: " AL26VorLearning ",
@@ -685,6 +696,12 @@ describe("project IDs", () => {
       );
       expect(tex).toContain(
         "Data for Brain Reference Architecture of AL26VorLearning",
+      );
+      expect(tex).toContain("Dept. of Brain, Univ. of Tokyo, Tokyo, Japan");
+      expect(tex).toContain("\\texttt{author@example.org}");
+      expect(form).toContain("Q9  E-mail: author@example.org");
+      expect(form).toContain(
+        "Q11 Affiliation: Dept. of Brain, Univ. of Tokyo, Tokyo, Japan",
       );
       expect(presign).toHaveBeenLastCalledWith(
         A.sub,

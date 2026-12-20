@@ -13,6 +13,8 @@ export function SettingsPage() {
   const { me, refreshMe, doUpdatePassword } = useAuth();
   const [displayName, setDisplayName] = useState("");
   const [contributorName, setContributorName] = useState("");
+  const [affiliation, setAffiliation] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
   const [defModel, setDefModel] = useState<string | null>(null);
   const [defEffort, setDefEffort] = useState<ReasoningEffort | null>(null);
   const [defCanon, setDefCanon] = useState("");
@@ -26,6 +28,8 @@ export function SettingsPage() {
     if (me) {
       setDisplayName(me.displayName);
       setContributorName(me.contributorName);
+      setAffiliation(me.affiliation ?? "");
+      setContactEmail(me.contactEmail ?? "");
       setDefModel(usableDefaultModel(me));
       setDefEffort(me.defaultReasoningEffort ?? null);
       setDefCanon(me.defaultCanonId ?? "");
@@ -78,13 +82,40 @@ export function SettingsPage() {
             </span>
             <input value={contributorName} onChange={(e) => setContributorName(e.target.value)} className={input} aria-label={t("settings.contributor")} />
           </label>
+          <label className="mb-3 block">
+            <span className="mb-1 flex items-center gap-1 text-xs text-slate-500">
+              {t("braesSet.affiliation")} <HelpTip text={t("braesSet.affiliationHelp")} />
+            </span>
+            <input
+              value={affiliation}
+              onChange={(e) => setAffiliation(e.target.value)}
+              placeholder="Department, Institution, City, Country"
+              className={input}
+              aria-label={t("braesSet.affiliation")}
+              data-testid="profile-affiliation"
+            />
+          </label>
+          <label className="mb-3 block">
+            <span className="mb-1 flex items-center gap-1 text-xs text-slate-500">
+              {t("braesSet.contactEmail")} <HelpTip text={t("braesSet.contactEmailHelp")} />
+            </span>
+            <input
+              type="email"
+              value={contactEmail}
+              onChange={(e) => setContactEmail(e.target.value)}
+              placeholder={me?.email ?? ""}
+              className={input}
+              aria-label={t("braesSet.contactEmail")}
+              data-testid="profile-email"
+            />
+          </label>
           <div className="mb-3 text-xs text-slate-500">{t("settings.emailRole", { email: me?.email ?? "", role: me?.role ?? "" })}</div>
           <button
             disabled={busy}
             className={btn}
             onClick={() =>
               void run(async () => {
-                await api.updateMe({ displayName, contributorName });
+                await api.updateMe({ displayName, contributorName, affiliation, contactEmail });
                 await refreshMe();
               }, t("settings.profileSaved"))
             }

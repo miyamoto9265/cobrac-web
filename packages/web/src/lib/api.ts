@@ -165,7 +165,7 @@ async function request<T>(method: string, path: string, body?: unknown, raw = fa
 
 export const api = {
   me: () => request<MeResponse>("GET", withTeam("/users/me")),
-  updateMe: (b: { displayName?: string; contributorName?: string; defaultModel?: string | null; defaultReasoningEffort?: ReasoningEffort | null; defaultCanonId?: string | null }) =>
+  updateMe: (b: { displayName?: string; contributorName?: string; affiliation?: string; contactEmail?: string; defaultModel?: string | null; defaultReasoningEffort?: ReasoningEffort | null; defaultCanonId?: string | null }) =>
     request<MeResponse>("PUT", "/users/me", b),
   apiKeyStatus: (provider: ModelProvider = "openai") => request<{ registered: boolean; last4: string | null }>("GET", `/users/me/apikey/status${providerQuery(provider)}`),
   setApiKey: (apiKey: string, provider: ModelProvider = "openai", workspaceId?: string) =>

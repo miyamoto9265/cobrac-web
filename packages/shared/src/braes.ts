@@ -431,6 +431,9 @@ export function buildBraImages(
 export interface BraesFormInput {
   braesProjectId: string;
   contributor: string;
+  /** From the downloading user's settings (absent: a placeholder in the memo) */
+  affiliation?: string;
+  email?: string;
   /** Project sheet Description */
   description: string;
   hasFrg: boolean;
@@ -465,9 +468,9 @@ export function braesFormText(f: BraesFormInput, locale: "ja" | "en"): string {
       ? [`Q6  FRG Image: ${f.files.frg}`, `Q7  HCD Image1: ${f.files.hcd}`]
       : []),
     `Q8  Name: ${f.contributor}`,
-    `Q9  E-mail: ${ja ? "（連絡先のメールアドレス）" : "(contact e-mail address)"}`,
+    `Q9  E-mail: ${f.email || (ja ? "（連絡先のメールアドレス）" : "(contact e-mail address)")}`,
     `Q10 Comment: Created with CoBRAC (project ${f.cobrac.projectId}${f.cobrac.version ? `, BRA data version ${f.cobrac.version}` : ""}).`,
-    `Q11 Affiliation: ${ja ? "（所属。任意）" : "(optional)"}`,
+    `Q11 Affiliation: ${f.affiliation || (ja ? "（所属。任意。設定のプロフィールに入れると、ここと論文に入ります）" : "(optional; enter it in your profile in Settings to have it here and in the paper)")}`,
     `Q12 Consent: ${ja ? "CC-BY-SA での公開と Allen Institute の利用規約に同意する場合にチェックします。" : "check it to agree to publication under CC-BY-SA and to the Allen Institute's Terms of Use."}`,
     "",
     ja ? "Project シートの Description:" : "Description on the Project sheet:",

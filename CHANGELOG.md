@@ -7,6 +7,7 @@ Accumulate changes under `[Unreleased]`, then finalize the version in a release 
 
 ### Added
 - BRAES set: the zip now includes a data paper draft (`{ID}_paper/`) in the LaTeX format of WBAI's BRA data paper template (BRA Data Paper Preparation Manual v2.0). CoBRAC fills in the title, abstract, keywords, the ROI's circuits, how the data were made (CoBRAC version, models, atlases, species, hypotheses, automated checks), the dataset tables, creation dates, caveats and every cited reference. What only the authors know (affiliation, e-mail, the Review Tool result, publication date, acknowledgements, funding) is left as red marks to fill in before compiling it into `{ID}.pdf`. The form note explains the steps
+- Settings → Profile: optional affiliation and contact e-mail. The BRAES set uses them for the author's affiliation and the corresponding author's e-mail in the data paper and in the form note (Q9, Q11); an empty contact e-mail means the sign-in e-mail
 
 ## [0.60.0] - 2026-11-30
 

@@ -97,6 +97,14 @@ describe("BRA data paper", () => {
     expect(todo).toContain("e-mail address");
   });
 
+  it("takes the affiliation and e-mail from the profile", () => {
+    const { tex, todo } = buildDataPaper({ ...source().paper, affiliation: "Dept. of X, Univ. Y, Tokyo, Japan", email: "a_b@example.org" });
+    expect(tex).toContain("Dept. of X, Univ. Y, Tokyo, Japan");
+    expect(tex).toContain("\\texttt{a\\_b@example.org}");
+    expect(todo).not.toContain("e-mail address");
+    expect(todo).not.toContain("Department, Institution, State, Country");
+  });
+
   it("asks for an English name when the contributor's is not in Latin letters", () => {
     const { tex, todo } = buildDataPaper({ ...source().paper, contributor: "宮本竜也" });
     expect(tex).not.toContain("宮本");

@@ -16,6 +16,9 @@ import type { FrgGraph, HcdGraph } from "./types.js";
 export interface DataPaperInput {
   braesProjectId: string;
   contributor: string;
+  /** From the downloading user's settings (absent / empty: left as marks to fill in) */
+  affiliation?: string;
+  email?: string;
   /** meta.json of the project (English, written by the agent) */
   meta: { roi: string; tlf: string; description: string; name?: string };
   hcd: HcdGraph;
@@ -239,6 +242,8 @@ export function buildDataPaper(input: DataPaperInput): DataPaperFiles {
 
   // --- text --------------------------------------------------------------------------------------------------------------
   const author = english(input.contributor) ? e(input.contributor) : fill("Author name in English (First name Last name)");
+  const affiliation = input.affiliation?.trim() && english(input.affiliation.trim()) ? e(input.affiliation.trim()) : fill("Department, Institution, State, Country");
+  const email = input.email?.trim() ? `\\texttt{${e(input.email.trim())}}` : fill("e-mail address");
   const subtitle = (meta.name && english(meta.name) ? meta.name : `${tlf} in the ${roi}`).slice(0, 100);
   const description = english(meta.description) ? e(meta.description) : "";
   const created = day(input.createdAt);
@@ -312,8 +317,8 @@ export function buildDataPaper(input: DataPaperInput): DataPaperFiles {
     \large ${e(subtitle)}}
 
 \author{${author}$^{a}$$^{*}$ \\
-        \small $^{a}$${fill("Department, Institution, State, Country")} \\\\
-        \small $^{*}$Corresponding author: ${author}; ${fill("e-mail address")} \\
+        \small $^{a}$${affiliation} \\\\
+        \small $^{*}$Corresponding author: ${author}; ${email} \\
 }
 \date{}
 

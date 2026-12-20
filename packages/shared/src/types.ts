@@ -22,6 +22,10 @@ export interface UserRecord {
   email: string;
   displayName: string;
   contributorName: string;
+  /** Affiliation in English (department, institution, city, country), for the BRAES data paper and form; absent = not entered */
+  affiliation?: string;
+  /** Contact e-mail for BRAES (data paper, form); absent = the account e-mail */
+  contactEmail?: string;
   role: UserRole;
   disabled: boolean;
   /** Pseudonymous key issued once (`u` + 7 base32 chars); shown as the owner of public items, prefix of the earlier `<userKey>-<seq>` IDs */

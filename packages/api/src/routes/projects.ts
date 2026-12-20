@@ -811,9 +811,14 @@ projectsApi.post("/projects/:id/artifacts/braes", async (c) => {
   );
   const names = braesBundleFileNames(id);
   const meta = await json<Partial<ProjectMeta>>(`workspace/${PROJECT_FILES.meta}`);
+  // the person who downloads the set submits it: their profile fills the author's affiliation and e-mail
+  const affiliation = u.affiliation?.trim() || undefined;
+  const email = u.contactEmail?.trim() || u.email || undefined;
   const paper = buildDataPaper({
     braesProjectId: id,
     contributor: p.contributor,
+    affiliation,
+    email,
     meta: {
       roi: meta?.roi || p.roi,
       tlf: meta?.tlf || p.tlf,
@@ -849,6 +854,8 @@ projectsApi.post("/projects/:id/artifacts/braes", async (c) => {
     },
     form: {
       contributor: p.contributor,
+      affiliation,
+      email,
       description,
       cobrac: {
         projectId: P,

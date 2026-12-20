@@ -16,6 +16,10 @@ export const braesSetEn = {
     "Initial (up to 5 capital letters) + last two digits of the year + English running title (words joined in UpperCamelCase, up to 30 characters), e.g. YT20Oculomotor. Use an ID that WholeBIF does not use yet. It is written into the BRA data and the file names, and saved with the project.",
   "braesSet.idInvalid": "BRAES does not accept this form (e.g. YT20Oculomotor).",
   "braesSet.download": "Download",
+  "braesSet.affiliation": "Affiliation",
+  "braesSet.affiliationHelp": "In English: department, institution, city, country. Used for the author's affiliation in the BRAES data paper and submission form.",
+  "braesSet.contactEmail": "Contact e-mail",
+  "braesSet.contactEmailHelp": "Used as the corresponding author's e-mail in the BRAES data paper and submission form. Leave it empty to use your sign-in e-mail.",
 };
 
 export type BraesSetKey = keyof typeof braesSetEn;
@@ -35,6 +39,10 @@ export const BRAES_SET_CATALOG: Record<UiLocale, Record<BraesSetKey, string>> = 
     "braesSet.idInvalid":
       "この形式では BRAES に出せません（例: YT20Oculomotor）。",
     "braesSet.download": "ダウンロード",
+    "braesSet.affiliation": "所属",
+    "braesSet.affiliationHelp": "英語で、部署・機関・市・国の順に書きます。BRAES のデータ論文と投稿フォームの著者の所属に使います。",
+    "braesSet.contactEmail": "連絡先メール",
+    "braesSet.contactEmailHelp": "BRAES のデータ論文と投稿フォームで、責任著者のメールアドレスに使います。空欄ならログインのメールアドレスを使います。",
   },
   zh: {
     "braesSet.button": "BRAES 提交包",
@@ -48,6 +56,10 @@ export const BRAES_SET_CATALOG: Record<UiLocale, Record<BraesSetKey, string>> = 
       "首字母（最多 5 个大写字母）+ 年份后两位 + 英文标题（单词首字母大写相连，最多 30 个字符），例如 YT20Oculomotor。请使用 WholeBIF 中尚未使用的 ID。它会写入 BRA 数据和文件名，并保存到项目中。",
     "braesSet.idInvalid": "BRAES 不接受此格式（例如 YT20Oculomotor）。",
     "braesSet.download": "下载",
+    "braesSet.affiliation": "所属机构",
+    "braesSet.affiliationHelp": "用英文填写：部门、机构、城市、国家。用于 BRAES 数据论文和提交表单中作者的所属。",
+    "braesSet.contactEmail": "联系邮箱",
+    "braesSet.contactEmailHelp": "用作 BRAES 数据论文和提交表单中通讯作者的邮箱。留空则使用登录邮箱。",
   },
   zhTw: {
     "braesSet.button": "BRAES 提交包",
@@ -61,6 +73,10 @@ export const BRAES_SET_CATALOG: Record<UiLocale, Record<BraesSetKey, string>> = 
       "首字母（最多 5 個大寫字母）+ 年份後兩位 + 英文標題（單字首字母大寫相連，最多 30 個字元），例如 YT20Oculomotor。請使用 WholeBIF 中尚未使用的 ID。它會寫入 BRA 資料和檔名，並儲存到專案中。",
     "braesSet.idInvalid": "BRAES 不接受此格式（例如 YT20Oculomotor）。",
     "braesSet.download": "下載",
+    "braesSet.affiliation": "所屬機構",
+    "braesSet.affiliationHelp": "以英文填寫：部門、機構、城市、國家。用於 BRAES 資料論文與提交表單中作者的所屬。",
+    "braesSet.contactEmail": "聯絡信箱",
+    "braesSet.contactEmailHelp": "用作 BRAES 資料論文與提交表單中通訊作者的信箱。留空則使用登入信箱。",
   },
   ko: {
     "braesSet.button": "BRAES 제출 세트",
@@ -74,6 +90,10 @@ export const BRAES_SET_CATALOG: Record<UiLocale, Record<BraesSetKey, string>> = 
       "이니셜(대문자 5자까지) + 연도 끝 두 자리 + 영어 제목(단어 첫 글자를 대문자로 이어 붙여 30자까지). 예: YT20Oculomotor. WholeBIF에서 아직 쓰이지 않은 ID를 사용하세요. BRA 데이터와 파일 이름에 쓰이고 프로젝트에 저장됩니다.",
     "braesSet.idInvalid": "BRAES에서 받지 않는 형식입니다(예: YT20Oculomotor).",
     "braesSet.download": "다운로드",
+    "braesSet.affiliation": "소속",
+    "braesSet.affiliationHelp": "영어로 부서, 기관, 도시, 국가 순으로 적습니다. BRAES 데이터 논문과 제출 양식의 저자 소속에 쓰입니다.",
+    "braesSet.contactEmail": "연락처 이메일",
+    "braesSet.contactEmailHelp": "BRAES 데이터 논문과 제출 양식에서 교신 저자의 이메일로 쓰입니다. 비워 두면 로그인 이메일을 씁니다.",
   },
   de: {
     "braesSet.button": "BRAES-Paket",
@@ -88,6 +108,10 @@ export const BRAES_SET_CATALOG: Record<UiLocale, Record<BraesSetKey, string>> = 
     "braesSet.idInvalid":
       "Diese Form nimmt BRAES nicht an (z. B. YT20Oculomotor).",
     "braesSet.download": "Herunterladen",
+    "braesSet.affiliation": "Zugehörigkeit",
+    "braesSet.affiliationHelp": "Auf Englisch: Abteilung, Institution, Stadt, Land. Wird als Zugehörigkeit der Autorin bzw. des Autors im BRAES-Datenpapier und im Einreichungsformular verwendet.",
+    "braesSet.contactEmail": "Kontakt-E-Mail",
+    "braesSet.contactEmailHelp": "Wird als E-Mail der korrespondierenden Autorschaft im BRAES-Datenpapier und im Einreichungsformular verwendet. Leer lassen, um die Anmelde-E-Mail zu verwenden.",
   },
   fr: {
     "braesSet.button": "Lot BRAES",
@@ -102,6 +126,10 @@ export const BRAES_SET_CATALOG: Record<UiLocale, Record<BraesSetKey, string>> = 
     "braesSet.idInvalid":
       "BRAES n'accepte pas cette forme (p. ex. YT20Oculomotor).",
     "braesSet.download": "Télécharger",
+    "braesSet.affiliation": "Affiliation",
+    "braesSet.affiliationHelp": "En anglais : département, institution, ville, pays. Sert d'affiliation de l'auteur dans le data paper et le formulaire de soumission BRAES.",
+    "braesSet.contactEmail": "E-mail de contact",
+    "braesSet.contactEmailHelp": "Sert d'e-mail de l'auteur correspondant dans le data paper et le formulaire de soumission BRAES. Laissez vide pour utiliser l'e-mail de connexion.",
   },
   es: {
     "braesSet.button": "Paquete BRAES",
@@ -115,6 +143,10 @@ export const BRAES_SET_CATALOG: Record<UiLocale, Record<BraesSetKey, string>> = 
       "Iniciales (hasta 5 mayúsculas) + dos últimas cifras del año + título corto en inglés (palabras en UpperCamelCase, hasta 30 caracteres), p. ej. YT20Oculomotor. Use un ID que WholeBIF aún no use. Se escribe en los datos BRA y en los nombres de archivo, y se guarda con el proyecto.",
     "braesSet.idInvalid": "BRAES no acepta esta forma (p. ej. YT20Oculomotor).",
     "braesSet.download": "Descargar",
+    "braesSet.affiliation": "Afiliación",
+    "braesSet.affiliationHelp": "En inglés: departamento, institución, ciudad, país. Se usa como afiliación del autor en el artículo de datos y el formulario de envío de BRAES.",
+    "braesSet.contactEmail": "Correo de contacto",
+    "braesSet.contactEmailHelp": "Se usa como correo del autor de correspondencia en el artículo de datos y el formulario de envío de BRAES. Déjelo vacío para usar el correo de inicio de sesión.",
   },
   pt: {
     "braesSet.button": "Pacote BRAES",
@@ -129,6 +161,10 @@ export const BRAES_SET_CATALOG: Record<UiLocale, Record<BraesSetKey, string>> = 
     "braesSet.idInvalid":
       "O BRAES não aceita este formato (p. ex. YT20Oculomotor).",
     "braesSet.download": "Baixar",
+    "braesSet.affiliation": "Afiliação",
+    "braesSet.affiliationHelp": "Em inglês: departamento, instituição, cidade, país. Usada como afiliação do autor no artigo de dados e no formulário de envio do BRAES.",
+    "braesSet.contactEmail": "E-mail de contato",
+    "braesSet.contactEmailHelp": "Usado como e-mail do autor correspondente no artigo de dados e no formulário de envio do BRAES. Deixe vazio para usar o e-mail de login.",
   },
   ru: {
     "braesSet.button": "Пакет BRAES",
@@ -143,5 +179,9 @@ export const BRAES_SET_CATALOG: Record<UiLocale, Record<BraesSetKey, string>> = 
     "braesSet.idInvalid":
       "BRAES не принимает такой формат (например, YT20Oculomotor).",
     "braesSet.download": "Скачать",
+    "braesSet.affiliation": "Место работы",
+    "braesSet.affiliationHelp": "На английском: отдел, организация, город, страна. Используется как место работы автора в статье о данных и форме отправки BRAES.",
+    "braesSet.contactEmail": "Контактный e-mail",
+    "braesSet.contactEmailHelp": "Используется как e-mail автора для переписки в статье о данных и форме отправки BRAES. Оставьте пустым, чтобы использовать e-mail для входа.",
   },
 };

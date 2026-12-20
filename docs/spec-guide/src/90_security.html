@@ -41,6 +41,7 @@
     <tr><td>パスワード</td><td>サインアップ</td><td>Cognito だけ</td><td>認証</td><td>アプリと DynamoDB には保存しない</td></tr>
     <tr><td>Cognito の <code>sub</code>（userId）</td><td>Cognito</td><td>全テーブルの所有者のキー、S3 の接頭辞</td><td>本人の識別</td><td>UUID</td></tr>
     <tr><td>表示名・Contributor 名</td><td>設定画面</td><td><code>Users</code>、<code>Project.csv</code>・xlsx</td><td>プロフィール、成果物の作成者欄</td><td>英語を推奨（xlsx の仕様）</td></tr>
+    <tr><td>所属・連絡先メール（任意）</td><td>設定画面</td><td><code>Users</code>、BRAES 提出セット（データ論文と記入メモ）</td><td>BRAES への投稿で著者の所属と責任著者のメールにする</td><td>入力した人だけが、自分でダウンロードした提出セットに載る</td></tr>
     <tr><td>OpenAI・Anthropic・DeepSeek の API キー</td><td>設定画面</td><td><code>Users.encryptedApiKey</code>・<code>encryptedAnthropicKey</code>・<code>encryptedDeepseekKey</code>（KMS の暗号文）</td><td>モデルの実行</td><td>平文は保存しない。API の応答にも含めない</td></tr>
     <tr><td>API キーの末尾 4 文字</td><td>登録時に計算</td><td><code>Users.apiKeyLast4</code>・<code>anthropicKeyLast4</code>・<code>deepseekKeyLast4</code></td><td>「登録済み」の表示</td><td>キーの代わりにはならない</td></tr>
     <tr><td>デフォルトの API キー（組織の OpenAI・Anthropic・DeepSeek のキー）</td><td>管理画面</td><td><code>Catalog</code> の <code>config</code> / <code>default-api-key</code>・<code>default-anthropic-key</code>・<code>default-deepseek-key</code>（KMS の暗号文、末尾 4 文字、日付）</td><td>自分のキーを持たない、利用承認を受けた利用者のジョブ</td><td>書き込み専用。見えるのは末尾 4 文字と日付だけ</td></tr>
