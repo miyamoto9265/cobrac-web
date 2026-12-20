@@ -53,10 +53,10 @@
 <table class="compact">
   <thead><tr><th>UC Descriptor</th><th>Circuit ID（現在の形）</th></tr></thead>
   <tbody>
-    <tr><td><code>HOMBA:12261/nt:DA/out:HOMBA:10339</code></td><td><code>HOMBA_12261.transmitter~DA.out~HOMBA_10339</code></td></tr>
-    <tr><td><code>BNA:57-58/lay:L5/cell:pt/side:left</code></td><td><code>BNA_57_58.layer~L5.celltype~pt.side~left</code></td></tr>
-    <tr><td><code>HOMBA:10341/mol:DRD1+,DRD2-</code></td><td><code>HOMBA_10341.marker~DRD1_pos.marker~DRD2_neg</code></td></tr>
-    <tr><td><code>BNA:63-64&amp;HOMBA:12261</code></td><td><code>BNA_63_64.HOMBA_12261</code></td></tr>
+    <tr><td><code>HOMBA:12261/nt:DA/out:HOMBA:10339</code></td><td><code>HOMBA_12261~transmitter.DA~out.HOMBA_10339</code></td></tr>
+    <tr><td><code>BNA:57-58/lay:L5/cell:pt/side:left</code></td><td><code>BNA_57_58~layer.L5~celltype.pt~side.left</code></td></tr>
+    <tr><td><code>HOMBA:10341/mol:DRD1+,DRD2-</code></td><td><code>HOMBA_10341~marker.DRD1_pos~marker.DRD2_neg</code></td></tr>
+    <tr><td><code>BNA:63-64&amp;HOMBA:12261</code></td><td><code>BNA_63_64~HOMBA_12261</code></td></tr>
   </tbody>
 </table>
 <p>軸の名前は <code>lay</code> → <code>layer</code>、<code>cell</code> → <code>celltype</code>、<code>nt</code> → <code>transmitter</code>、<code>mol</code> → <code>marker</code> に変わりました。極性の <code>+</code> <code>-</code> <code>~hi</code> <code>~lo</code> は <code>_pos</code> <code>_neg</code> <code>_hi</code> <code>_lo</code> になります。<code>resp</code> の軸はなくなったため、読み替えのときに落とします。古いプロジェクトで <code>resp</code> だけが違う 2 つの UC は、Canon では同じキーになります。</p>

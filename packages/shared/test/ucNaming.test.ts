@@ -160,7 +160,7 @@ describe("UC naming convention", () => {
     expect(legacyCanonicalUcDescriptor("BNAG:FuG@L")).toEqual({ text: "BNAG:FuG/side:left" });
     expect(legacyCanonicalUcDescriptor("HOMBA:12261@R/nt:DA")).toEqual({ text: "HOMBA:12261/nt:DA/side:right" });
     expect(legacyCanonicalUcDescriptor("BNA:57-58/side:left")).toEqual({ text: "BNA:57-58/side:left" });
-    expect(normalizeUcDescriptor("bna:29/lay:l3")).toBe("bna_29_30.layer~l3.side~left");
+    expect(normalizeUcDescriptor("bna:29/lay:l3")).toBe("bna_29_30~layer.l3~side.left");
     expect(normalizeUcDescriptor("BNA:29/lay:L3")).toBe(normalizeUcDescriptor("BNA:29-30/lay:L3/side:left"));
     expect(normalizeUcDescriptor("BNA:29")).not.toBe(normalizeUcDescriptor("BNA:29-30"));
     expect(legacyParseUcDescriptor("BNA:57/lay:L5")).toEqual({ descriptor: { anchors: [{ kind: "bna", left: 57, right: 58 }], facets: [{ axis: "lay", values: ["L5"] }], side: "left" } });
@@ -201,7 +201,7 @@ describe("UC naming convention", () => {
   });
 
   it("rejects HOMBA anchors that are not SABRA units, with the fix", () => {
-    expect(errorsFor("CH10(purkinje)", "HOMBA:AA30423/cell:purkinje")).toMatch(/no DHBA name.*HOMBA_12852 \(FNCb\); add part~HOMBA_AA30423 only if/);
+    expect(errorsFor("CH10(purkinje)", "HOMBA:AA30423/cell:purkinje")).toMatch(/no DHBA name.*HOMBA_12852 \(FNCb\); add part.HOMBA_AA30423 only if/);
     expect(errorsFor("NAC", "HOMBA:10339")).toMatch(/BNA territory/);
     expect(errorsFor("X", "HOMBA:99999")).toMatch(/not a HOMBA term known to RCS/);
   });

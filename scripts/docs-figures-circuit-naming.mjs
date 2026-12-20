@@ -10,7 +10,7 @@ const S = {
   ja: {
     overview: {
       title: "回路の名前：プロジェクトごとの自由な名前から、SABRA に基づく記述子へ",
-      desc: "0.7.0 より前は、プロジェクトごとにエージェントが自由な名前を付けていた。同じ側坐核 shell の DRD1 陽性集団でも、プロジェクト A は NAc_shell_D1、プロジェクト B は NACs-DRD1 と書くことがあり、名前から同じ集団かどうかを判定できず、アトラスとの対応もなかった。現在は、どのプロジェクトも RCS で SABRA の単位（アンカー）を引き、細かい性質をファセットとして足して Circuit ID HOMBA_10341.marker~DRD1_pos を作る。ラベル NACs(DRD1+) はグラフなどに使う短い名前で、Circuit ID が同じなら同じ UC として扱える。",
+      desc: "0.7.0 より前は、プロジェクトごとにエージェントが自由な名前を付けていた。同じ側坐核 shell の DRD1 陽性集団でも、プロジェクト A は NAc_shell_D1、プロジェクト B は NACs-DRD1 と書くことがあり、名前から同じ集団かどうかを判定できず、アトラスとの対応もなかった。現在は、どのプロジェクトも RCS で SABRA の単位（アンカー）を引き、細かい性質をファセットとして足して Circuit ID HOMBA_10341~marker.DRD1_pos を作る。ラベル NACs(DRD1+) はグラフなどに使う短い名前で、Circuit ID が同じなら同じ UC として扱える。",
       beforeHead: "0.7.0 より前：プロジェクトごとの自由な名前",
       afterHead: "現在：SABRA のアンカー + ファセット",
       projA: "プロジェクト A",
@@ -20,7 +20,7 @@ const S = {
       example: "（名前は説明のための例）",
       bad: { title: "同じ集団かどうかを名前から判定できない", lines: ["アトラスとの対応もない"] },
       rcs: ["RCS で SABRA の", "単位を引く"],
-      descriptor: { title: "Circuit ID（BRA の ID）", lines: ["`HOMBA_10341.marker~DRD1_pos`"] },
+      descriptor: { title: "Circuit ID（BRA の ID）", lines: ["`HOMBA_10341~marker.DRD1_pos`"] },
       circuit: { title: "ラベル（グラフに使う短い名前）", lines: ["`NACs(DRD1+)`"] },
       same: "Circuit ID が同じなら、どのプロジェクトでも同じ UC",
     },
@@ -50,8 +50,8 @@ const S = {
     canon: {
       title: "Canon は Circuit ID をキーにする",
       desc: "プロジェクトの uc.json は Circuit ID とラベルを持つ。push や PR のとき、Canon は Circuit ID を正規化した形（アンカーと marker の値の並べ替え、小文字化）をキーにして回路を照合し、エントリにラベル、正式名、Uniform / Collection、Sub-Circuits を持つ。照合の結果、Circuit ID とラベルが 1 対 1 でない（C4）、同じ Circuit ID で Uniform と Collection が違う（C1）、Uniform の回路と同じアンカーのより細かい回路が並ぶ（C3）、正式名が違う（C6）ときは、生成時には修正ターンでエージェントに戻す。古いプロジェクトの UC Descriptor も現在の形の Circuit ID にして比べる。",
-      project: { title: "プロジェクトの `uc.json`", lines: ["Circuit ID `BNA_57_58.side~left`", "ラベル `A4ul(left)`"] },
-      key: { title: "Canon のキー", lines: ["正規化した Circuit ID", "`bna_57_58.side~left`"] },
+      project: { title: "プロジェクトの `uc.json`", lines: ["Circuit ID `BNA_57_58~side.left`", "ラベル `A4ul(left)`"] },
+      key: { title: "Canon のキー", lines: ["正規化した Circuit ID", "`bna_57_58~side.left`"] },
       entry: { title: "Canon のエントリ", lines: ["ラベル・正式名", "Uniform/Collection・Sub-Circuits"] },
       push: "push / PR",
       match: "照合",
@@ -68,7 +68,7 @@ const S = {
   en: {
     overview: {
       title: "Circuit names: from free names per project to descriptors based on SABRA",
-      desc: "Before 0.7.0 the agent gave circuits free names in each project. The same DRD1-positive population of the nucleus accumbens shell might be NAc_shell_D1 in project A and NACs-DRD1 in project B, so the names could not tell whether two projects meant the same population, and they had no link to an atlas. Now every project looks up the SABRA unit (the anchor) with RCS and adds the finer properties as facets, giving the Circuit ID HOMBA_10341.marker~DRD1_pos. The label NACs(DRD1+) is a short name for graphs; the same Circuit ID means the same UC.",
+      desc: "Before 0.7.0 the agent gave circuits free names in each project. The same DRD1-positive population of the nucleus accumbens shell might be NAc_shell_D1 in project A and NACs-DRD1 in project B, so the names could not tell whether two projects meant the same population, and they had no link to an atlas. Now every project looks up the SABRA unit (the anchor) with RCS and adds the finer properties as facets, giving the Circuit ID HOMBA_10341~marker.DRD1_pos. The label NACs(DRD1+) is a short name for graphs; the same Circuit ID means the same UC.",
       beforeHead: "Before 0.7.0: free names per project",
       afterHead: "Now: SABRA anchor + facets",
       projA: "Project A",
@@ -78,7 +78,7 @@ const S = {
       example: "(names are illustrative)",
       bad: { title: "Names cannot tell if it is the same population", lines: ["and they have no link to an atlas"] },
       rcs: ["look up the SABRA", "unit with RCS"],
-      descriptor: { title: "Circuit ID (the BRA ID)", lines: ["`HOMBA_10341.marker~DRD1_pos`"] },
+      descriptor: { title: "Circuit ID (the BRA ID)", lines: ["`HOMBA_10341~marker.DRD1_pos`"] },
       circuit: { title: "Label (short name for graphs)", lines: ["`NACs(DRD1+)`"] },
       same: "The same Circuit ID is the same UC in every project",
     },
@@ -108,8 +108,8 @@ const S = {
     canon: {
       title: "A Canon is keyed by the Circuit ID",
       desc: "A project's uc.json has the Circuit ID and the label. On a push or pull request the Canon matches circuits by the normalized Circuit ID (anchors and marker values sorted, lower case) and keeps the label, official name, Uniform / Collection and Sub-Circuits in the entry. When the Circuit ID and the label are not one-to-one (C4), the same Circuit ID is Uniform in one place and a Collection in the other (C1), a Uniform circuit has a finer circuit of the same anchor beside it (C3) or the official names differ (C6), generation sends the problem back to the agent in a fix turn. UC Descriptors of older projects are compared as current Circuit IDs.",
-      project: { title: "The project's `uc.json`", lines: ["Circuit ID `BNA_57_58.side~left`", "label `A4ul(left)`"] },
-      key: { title: "Canon key", lines: ["normalized Circuit ID", "`bna_57_58.side~left`"] },
+      project: { title: "The project's `uc.json`", lines: ["Circuit ID `BNA_57_58~side.left`", "label `A4ul(left)`"] },
+      key: { title: "Canon key", lines: ["normalized Circuit ID", "`bna_57_58~side.left`"] },
       entry: { title: "Canon entry", lines: ["label, official name", "Uniform/Collection, Sub-Circuits"] },
       push: "push / PR",
       match: "match",

@@ -5,8 +5,8 @@
   <p class="lead">CoBRAC は、HCD のすべての回路を <b>SABRA の単位（アンカー）</b>に結びつけ、それより細かい集団の性質を <b>facet</b> として足して名前を付けます。アンカーと facet を決まった順に並べたものが <b>Circuit ID</b> で、BRA の ID であると同時に、機械が比べるためのキーになります。人が読む短い名前の<b>ラベル</b>は、Circuit ID から機械的に作ります。この規則は WBAI の命名規則 WG で検討中の案に沿っています（2.13）。</p>
   <div class="map">
     <div><b>アンカー</b>回路が属する SABRA の単位です。<code>HOMBA_12261</code>（VTA）や <code>BNA_57_58</code>（A4ul）のように書き、どの回路にも必ず 1 つ以上あります。</div>
-    <div><b>facet</b>SABRA の単位より細かい性質です。<code>軸~値</code> の形で、part・layer・celltype・transmitter・marker・in・out・side の 8 本の軸を決まった順に並べます。</div>
-    <div><b>Circuit ID とラベル</b><code>HOMBA_10341.marker~DRD1_pos</code> が Circuit ID で、<code>NACs(DRD1+)</code> がそのラベルです。同じ集団には、どの BRA でも同じ Circuit ID が付きます。</div>
+    <div><b>facet</b>SABRA の単位より細かい性質です。<code>軸.値</code> の形で、part・layer・celltype・transmitter・marker・in・out・side の 8 本の軸を決まった順に並べます。</div>
+    <div><b>Circuit ID とラベル</b><code>HOMBA_10341~marker.DRD1_pos</code> が Circuit ID で、<code>NACs(DRD1+)</code> がそのラベルです。同じ集団には、どの BRA でも同じ Circuit ID が付きます。</div>
   </div>
 </div>
 
@@ -18,7 +18,7 @@
 </div>
 <p>WBAI の組織にも、SABRA の単位より細かい回路の書き方を定めた規則はまだありません（ISS-001 は未決です）。データ準備マニュアルやオントロジーの実例でも、<code>CA1_distal</code>、<code>Cx.L2_3PV</code>、<code>M1C.L5PT</code>、<code>BL_fear</code> のように書き方がまちまちです。一方で、層や細胞種で分けた UC が必要なことは、組織の議論でも認められています。アンカーと facet による Circuit ID は、この空白を埋めるための規則です。</p>
 <figure data-figure="circuit-naming-overview.ja.svg"><figcaption><b>図 2.1</b>　プロジェクトごとの自由な名前から、SABRA に基づく記述子へ。現在は、どのプロジェクトも RCS で SABRA の単位を検索し、facet を足して同じ Circuit ID を作り、そこから短いラベルを組み立てる</figcaption></figure>
-<p>たとえば、側坐核 shell の DRD1 陽性の集団は、どのプロジェクトでも Circuit ID が <code>HOMBA_10341.marker~DRD1_pos</code>、ラベルが <code>NACs(DRD1+)</code> になります。名前が同じなら同じ集団だと分かるため、プロジェクトをまたいで回路を照合できます。Canon（第 5 部）も、この Circuit ID をキーにしています。</p>
+<p>たとえば、側坐核 shell の DRD1 陽性の集団は、どのプロジェクトでも Circuit ID が <code>HOMBA_10341~marker.DRD1_pos</code>、ラベルが <code>NACs(DRD1+)</code> になります。名前が同じなら同じ集団だと分かるため、プロジェクトをまたいで回路を照合できます。Canon（第 5 部）も、この Circuit ID をキーにしています。</p>
 <h3>第 2 部で使う用語</h3>
 <table class="compact">
   <thead><tr><th style="width:20%">用語</th><th>意味</th></tr></thead>
@@ -28,8 +28,8 @@
     <tr><td>SABRA</td><td>WBAI の組織の混合アトラス。新皮質は BNA（Brainnetome）で表し、それ以外（皮質下核、海馬体などの不等皮質、脳幹、小脳など）は DHBA で表す（2.3）。SABRA 自体は独自の ID を持たない</td></tr>
     <tr><td>HOMBA / DHBA / BNA</td><td>HOMBA はヒトの脳のオントロジー。DHBA 側の単位は、DHBA 名を持つ HOMBA の項。BNA 側の単位は BNA のラベル（左が奇数、右が偶数）</td></tr>
     <tr><td>RCS</td><td>ROSETTA Candidate Search。名前から HOMBA と BNA の候補を返す MCP サーバー。エージェントはこれを使ってアンカーを検索する</td></tr>
-    <tr><td>アンカー</td><td>UC が結びつく SABRA の単位。<code>HOMBA_&lt;id&gt;</code>、<code>BNA_&lt;左&gt;_&lt;右&gt;</code>、<code>BNAG_&lt;L2 略称&gt;</code>。複数を <code>.</code> でつなぐと、それらの和集合を表す</td></tr>
-    <tr><td>facet</td><td>アンカーより細かい性質。<code>軸~値</code> の形で、8 本の軸を決まった順に並べる（2.4）</td></tr>
+    <tr><td>アンカー</td><td>UC が結びつく SABRA の単位。<code>HOMBA_&lt;id&gt;</code>、<code>BNA_&lt;左&gt;_&lt;右&gt;</code>、<code>BNAG_&lt;L2 略称&gt;</code>。複数を <code>~</code> でつなぐと、それらの和集合を表す</td></tr>
+    <tr><td>facet</td><td>アンカーより細かい性質。<code>軸.値</code> の形で、8 本の軸を決まった順に並べる（2.4）</td></tr>
     <tr><td>Circuit ID</td><td>アンカーと facet を並べた ID。BRA の Circuits シートの ID で、プロジェクトをまたぐキーにもなる。FRG からは <code>U.&lt;Circuit ID&gt;</code> の形で参照される（2.5）</td></tr>
     <tr><td>ラベル</td><td>Circuit ID から作る短い名前。CoBRAC がグラフを描くときなどに使い、BRA の出力では Names に入る（2.6）</td></tr>
   </tbody>
@@ -59,12 +59,12 @@
     <tr><td><code>HOMBA_&lt;id&gt;</code></td><td>SABRA の DHBA 側の単位。DHBA 名を持つ HOMBA の項に限る。白質（線維束）の項は使えない</td><td><code>HOMBA_12261</code>（VTA）</td></tr>
     <tr><td><code>BNA_&lt;左&gt;_&lt;右&gt;</code></td><td>BNA の新皮質の 1 領域。常に左右のペア（奇数と、奇数 + 1）</td><td><code>BNA_57_58</code>（A4ul）</td></tr>
     <tr><td><code>BNAG_&lt;L2 略称&gt;</code></td><td>BNA の新皮質の L2 の群（回など）の全体。RCS の結果の分布が広く、1 つの領域に決まらないときに使う</td><td><code>BNAG_MFG</code></td></tr>
-    <tr><td><code>A.B</code></td><td>複数の SABRA の単位にまたがる回路（和集合）</td><td><code>BNA_63_64.BNA_65_66</code></td></tr>
+    <tr><td><code>A.B</code></td><td>複数の SABRA の単位にまたがる回路（和集合）</td><td><code>BNA_63_64~BNA_65_66</code></td></tr>
   </tbody>
 </table>
 <ul>
   <li><code>SABRA_</code> や <code>DHBA_</code> という接頭辞は作りません。SABRA は独自の ID を持たないためです。</li>
-  <li>BNA の担当範囲である新皮質の中をさらに細かく分けるときは、BNA のアンカーの下に <code>part~HOMBA_…</code> として書きます。逆向きに、DHBA のアンカーの下に BNA の領域を part として置くことはしません。</li>
+  <li>BNA の担当範囲である新皮質の中をさらに細かく分けるときは、BNA のアンカーの下に <code>part.HOMBA_…</code> として書きます。逆向きに、DHBA のアンカーの下に BNA の領域を part として置くことはしません。</li>
   <li>脊髄のように、HOMBA の階層をたどっても DHBA 名を持つ項がない領域は、SABRA の単位になりません。この場合のアンカーには、RCS が返す最も近い DHBA の祖先を使い、細かい部位は <code>part</code> に書きます。投射先や入力元（<code>out</code> / <code>in</code>）の値としては、その項をそのまま書けます。</li>
   <li>白質（脳の <code>wm</code>、脊髄の <code>spwm</code> の下にある HOMBA の項。脳梁、内包、脳弓、内側前脳束など）は、DHBA 名を持っていてもアンカーに使えません。線維束はニューロンの集団ではないからです。ワーカーの検査は、RCS の <code>get_homba_term</code> が返す祖先でこれを見分け、線維を送るか受ける灰白質の領域をアンカーにするよう直させます。線維束の名前は、出典にあれば Connection のコメントに書けます。</li>
 </ul>
@@ -118,18 +118,18 @@
 <p class="src">典拠：<code>prompts/phases/HCD.md</code>、<code>packages/shared/src/ucNaming.ts</code>、<code>packages/shared/src/harness.ts</code></p>
 
 <h2 id="s2-4">2.4 facet</h2>
-<p>facet は <code>軸~値</code> の形で書き、次の表の順に <code>.</code> でつなぎます。値のない軸は書きません。1 つの軸に値が 2 つ以上あるときは、軸を繰り返します（<code>marker~DRD1_pos.marker~DRD2_neg</code>）。</p>
+<p>facet は <code>軸.値</code> の形で書き、次の表の順に <code>~</code> でつなぎます。値のない軸は書きません。1 つの軸に値が 2 つ以上あるときは、軸を繰り返します（<code>marker.DRD1_pos~marker.DRD2_neg</code>）。</p>
 <table>
   <thead><tr><th class="c" style="width:6%">順</th><th style="width:14%">軸</th><th>内容</th><th style="width:32%">例</th></tr></thead>
   <tbody>
-    <tr><td class="c">1</td><td><code>part</code></td><td>アンカーより細かい部位。より細かい HOMBA の項を優先し、なければ短い語</td><td><code>part~HOMBA_AA30423</code>、<code>part~rostral</code></td></tr>
-    <tr><td class="c">2</td><td><code>layer</code></td><td>層</td><td><code>layer~L5</code></td></tr>
-    <tr><td class="c">3</td><td><code>celltype</code></td><td>形態・細胞クラス</td><td><code>celltype~pyr</code>、<code>celltype~purkinje</code>、<code>celltype~pt</code></td></tr>
-    <tr><td class="c">4</td><td><code>transmitter</code></td><td>伝達物質（<code>Glu</code> <code>GABA</code> <code>Gly</code> <code>ACh</code> <code>DA</code> <code>NE</code> <code>5HT</code> <code>His</code> <code>pep</code>）</td><td><code>transmitter~DA</code></td></tr>
-    <tr><td class="c">5</td><td><code>marker</code></td><td>分子マーカーと極性。極性は <code>_pos</code> <code>_neg</code> <code>_hi</code> <code>_lo</code> の接尾辞で表す</td><td><code>marker~DRD1_pos</code></td></tr>
-    <tr><td class="c">6</td><td><code>in</code></td><td>入力元で定義される集団。値はアンカーの形</td><td><code>in~HOMBA_12261</code></td></tr>
-    <tr><td class="c">7</td><td><code>out</code></td><td>投射先で定義される集団。値はアンカーの形</td><td><code>out~HOMBA_10339</code></td></tr>
-    <tr><td class="c">8</td><td><code>side</code></td><td>左右（<code>left</code> / <code>right</code> の 1 値。付けなければ両側、または左右を区別しない）</td><td><code>side~left</code></td></tr>
+    <tr><td class="c">1</td><td><code>part</code></td><td>アンカーより細かい部位。より細かい HOMBA の項を優先し、なければ短い語</td><td><code>part.HOMBA_AA30423</code>、<code>part.rostral</code></td></tr>
+    <tr><td class="c">2</td><td><code>layer</code></td><td>層</td><td><code>layer.L5</code></td></tr>
+    <tr><td class="c">3</td><td><code>celltype</code></td><td>形態・細胞クラス</td><td><code>celltype.pyr</code>、<code>celltype.purkinje</code>、<code>celltype.pt</code></td></tr>
+    <tr><td class="c">4</td><td><code>transmitter</code></td><td>伝達物質（<code>Glu</code> <code>GABA</code> <code>Gly</code> <code>ACh</code> <code>DA</code> <code>NE</code> <code>5HT</code> <code>His</code> <code>pep</code>）</td><td><code>transmitter.DA</code></td></tr>
+    <tr><td class="c">5</td><td><code>marker</code></td><td>分子マーカーと極性。極性は <code>_pos</code> <code>_neg</code> <code>_hi</code> <code>_lo</code> の接尾辞で表す</td><td><code>marker.DRD1_pos</code></td></tr>
+    <tr><td class="c">6</td><td><code>in</code></td><td>入力元で定義される集団。値はアンカーの形</td><td><code>in.HOMBA_12261</code></td></tr>
+    <tr><td class="c">7</td><td><code>out</code></td><td>投射先で定義される集団。値はアンカーの形</td><td><code>out.HOMBA_10339</code></td></tr>
+    <tr><td class="c">8</td><td><code>side</code></td><td>左右（<code>left</code> / <code>right</code> の 1 値。付けなければ両側、または左右を区別しない）</td><td><code>side.left</code></td></tr>
   </tbody>
 </table>
 <div class="box">
@@ -137,8 +137,8 @@
   <ul>
     <li>軸は、<b>集団を選び出す性質</b>にだけ使います。<code>in</code> / <code>out</code> を使うのは、投射によって集団が定義される場合だけです。単に投射するだけなら、接続で表します。</li>
     <li>反応性や機能的なチューニング（報酬予測誤差など）は軸にしません。符号化する内容は Output Semantics に、補足は Comments に書きます。</li>
-    <li><code>marker</code> の値には必ず極性を付けます。遺伝子記号は公式のもの（ヒトなら HGNC）を使います。記号の中の <code>-</code> は <code>_</code> にします（<code>HLA-A</code> は <code>marker~HLA_A_pos</code>）。</li>
-    <li>値に使える文字は <code>A-Z a-z 0-9 _</code> だけです。語は <code>_</code> でつなぎます（<code>part~oculomotor_region</code>）。</li>
+    <li><code>marker</code> の値には必ず極性を付けます。遺伝子記号は公式のもの（ヒトなら HGNC）を使います。記号の中の <code>-</code> は <code>_</code> にします（<code>HLA-A</code> は <code>marker.HLA_A_pos</code>）。</li>
+    <li>値に使える文字は <code>A-Z a-z 0-9 _</code> だけです。語は <code>_</code> でつなぎます（<code>part.oculomotor_region</code>）。</li>
     <li><code>part</code>・<code>in</code>・<code>out</code> の値は、SABRA の単位でなくてもかまいません。たとえば脊髄 <code>HOMBA_AA30565</code> は DHBA 名を持ちませんが、投射先には書けます。</li>
     <li><code>side</code> は常に最後に置きます（2.8）。</li>
   </ul>
@@ -147,17 +147,17 @@
 
 <h2 id="s2-5">2.5 Circuit ID</h2>
 <p>Circuit ID は、アンカーと facet を並べた ID です。BRA の Circuits シートの ID で、同時に、プロジェクトをまたいで回路を照合するキーにもなります。形は次のとおりです。</p>
-<pre><code>Circuit ID = &lt;アンカー&gt;{.&lt;アンカー&gt;}{.&lt;軸&gt;~&lt;値&gt;}
+<pre><code>Circuit ID = &lt;アンカー&gt;{~&lt;アンカー&gt;}{~&lt;軸&gt;.&lt;値&gt;}
 アンカー   = HOMBA_&lt;id&gt; | BNA_&lt;左&gt;_&lt;右&gt; | BNAG_&lt;L2 略称&gt;
-例: HOMBA_10341.marker~DRD1_pos
-    BNA_57_58.layer~L5.side~left</code></pre>
+例: HOMBA_10341~marker.DRD1_pos
+    BNA_57_58~layer.L5~side.left</code></pre>
 <h3>使える文字と区切り</h3>
 <p>Circuit ID は URL の一部としてそのまま使えるよう、RFC 3986 の unreserved の文字だけで書きます。そのうち <code>-</code> は BRA の Connection ID（<code>CA1-CA3</code> の形）の区切りに使われるため、Circuit ID には使いません。残る記号には、それぞれ 1 つの役割だけを持たせます。</p>
 <table class="compact">
   <thead><tr><th style="width:18%">記号</th><th style="width:30%">役割</th><th>例</th></tr></thead>
   <tbody>
-    <tr><td><code>.</code></td><td>部分（アンカーと facet）の区切り</td><td><code>HOMBA_12261.transmitter~DA</code></td></tr>
-    <tr><td><code>~</code></td><td>軸と値の区切り</td><td><code>side~left</code></td></tr>
+    <tr><td><code>~</code></td><td>部分（アンカーと facet）の区切り</td><td><code>HOMBA_12261~transmitter.DA</code></td></tr>
+    <tr><td><code>.</code></td><td>軸と値の区切り</td><td><code>side.left</code></td></tr>
     <tr><td><code>_</code></td><td>1 つの名前の中の語をつなぐ</td><td><code>BNA_57_58</code>、<code>DRD1_pos</code></td></tr>
     <tr><td><code>A-Z a-z 0-9</code></td><td>語</td><td>—</td></tr>
     <tr><td><code>- + / ( ) , : @</code> と空白</td><td>使わない</td><td>—</td></tr>
@@ -165,11 +165,11 @@
 </table>
 <h3>決まり</h3>
 <ul>
-  <li><b>アンカーの順序</b>：複数のアンカーは集合（和集合）として扱い、決まった順に書きます。BNA の領域（ラベルの番号順）、BNA の群（略称順）、HOMBA の項（ID 順）の順です。<code>BNA_65_66.BNA_63_64</code> は <code>BNA_63_64.BNA_65_66</code> と同じ回路で、ワーカーは後者の形で書くよう求めます。</li>
+  <li><b>アンカーの順序</b>：複数のアンカーは集合（和集合）として扱い、決まった順に書きます。BNA の領域（ラベルの番号順）、BNA の群（略称順）、HOMBA の項（ID 順）の順です。<code>BNA_65_66~BNA_63_64</code> は <code>BNA_63_64~BNA_65_66</code> と同じ回路で、ワーカーは後者の形で書くよう求めます。</li>
   <li><b>比較の前の正規化</b>：2 つの Circuit ID を比べるときは、まず正規化します。アンカーを上の順に並べ、<code>marker</code> の値をアルファベット順に並べ、全体を小文字にします。このため <code>DRD1_pos</code> と <code>Drd1_pos</code> は同じものとして扱われます。表示には、大文字小文字を保った元の形を使います。</li>
   <li><b>一意性</b>：1 つの HCD の中で、2 つの回路が同じ正規化した Circuit ID を持つことはできません。UC と Collection を合わせて判定します。</li>
   <li><b>Uniform かどうかは含めない</b>：Circuit ID は「どの集団か」だけを表します。その HCD で UC（葉）なのか、Collection（分解される回路）なのかは含みません（2.9）。</li>
-  <li><b>参照</b>：FRG からは <code>U.&lt;Circuit ID&gt;</code> の形で参照します（例：<code>U.HOMBA_10341.marker~DRD1_pos</code>。本文中では <code>[U.HOMBA_10341.marker~DRD1_pos]</code>）。<code>U.</code> の接頭辞は先頭の <code>U.</code> を外すだけで読みます。</li>
+  <li><b>参照</b>：FRG からは <code>U.&lt;Circuit ID&gt;</code> の形で参照します（例：<code>U.HOMBA_10341~marker.DRD1_pos</code>。本文中では <code>[U.HOMBA_10341~marker.DRD1_pos]</code>）。<code>U.</code> の接頭辞は先頭の <code>U.</code> を外すだけで読みます。</li>
 </ul>
 <h3>実装</h3>
 <p>正規化は <code>normalizeUcDescriptor</code>、構文の読み取りは <code>parseUcDescriptor</code>、決まった順への並べ替えは <code>canonicalUcDescriptor</code> が行います。</p>
@@ -192,10 +192,10 @@
   </g>
   <g font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">
     <rect x="104" y="56" width="78" height="26" rx="4" fill="#eef0fd" stroke="#4338ca"/><text x="143" y="73.5">BNA_57_58</text>
-    <rect x="188" y="56" width="78" height="26" rx="4" fill="#fff" stroke="#94a3b8"/><text x="227" y="73.5">.layer~L5</text>
-    <rect x="272" y="56" width="100" height="26" rx="4" fill="#fff" stroke="#94a3b8"/><text x="322" y="73.5">.celltype~pt</text>
-    <rect x="378" y="56" width="144" height="26" rx="4" fill="#fff" stroke="#94a3b8"/><text x="450" y="73.5">.out~HOMBA_AA30565</text>
-    <rect x="528" y="56" width="85" height="26" rx="4" fill="#fff" stroke="#94a3b8"/><text x="570" y="73.5">.side~left</text>
+    <rect x="188" y="56" width="78" height="26" rx="4" fill="#fff" stroke="#94a3b8"/><text x="227" y="73.5">~layer.L5</text>
+    <rect x="272" y="56" width="100" height="26" rx="4" fill="#fff" stroke="#94a3b8"/><text x="322" y="73.5">~celltype.pt</text>
+    <rect x="378" y="56" width="144" height="26" rx="4" fill="#fff" stroke="#94a3b8"/><text x="450" y="73.5">~out.HOMBA_AA30565</text>
+    <rect x="528" y="56" width="85" height="26" rx="4" fill="#fff" stroke="#94a3b8"/><text x="570" y="73.5">~side.left</text>
   </g>
   <g stroke="#4338ca" stroke-width="1.3" marker-end="url(#a1)">
     <path d="M143 84V166"/><path d="M227 84V166"/><path d="M322 84V166"/><path d="M450 84V166"/><path d="M570 84V166"/>
@@ -254,16 +254,16 @@
   <tbody>
     <tr><td>腹側被蓋野（全体）</td><td><code>HOMBA_12261</code></td><td><code>VTA</code></td><td>facet なし。DHBA 側の単位そのもの</td></tr>
     <tr><td>側坐核（全体、両側）</td><td><code>HOMBA_10339</code></td><td><code>NAC</code></td><td>新皮質ではないので DHBA の項（2.3）</td></tr>
-    <tr><td>左の一次運動野上肢域</td><td><code>BNA_57_58.side~left</code></td><td><code>A4ul(left)</code></td><td>左右は <code>side</code> で表し、最後に置く</td></tr>
-    <tr><td>青斑核のノルアドレナリン細胞</td><td><code>HOMBA_12499.transmitter~NE</code></td><td><code>NC(NE)</code></td><td>伝達物質の 1 軸</td></tr>
+    <tr><td>左の一次運動野上肢域</td><td><code>BNA_57_58~side.left</code></td><td><code>A4ul(left)</code></td><td>左右は <code>side</code> で表し、最後に置く</td></tr>
+    <tr><td>青斑核のノルアドレナリン細胞</td><td><code>HOMBA_12499~transmitter.NE</code></td><td><code>NC(NE)</code></td><td>伝達物質の 1 軸</td></tr>
     <tr><td>側坐核 shell</td><td><code>HOMBA_10341</code></td><td><code>NACs</code></td><td>shell は DHBA 名を持つので、それ自体が SABRA の単位</td></tr>
-    <tr><td>弓状核の AgRP ニューロン</td><td><code>HOMBA_10492.marker~AGRP_pos</code></td><td><code>Arc(AGRP+)</code></td><td>ラベルの前半は DHBA の略称 <code>Arc</code></td></tr>
-    <tr><td>側坐核 shell の DRD1 陽性細胞</td><td><code>HOMBA_10341.marker~DRD1_pos</code></td><td><code>NACs(DRD1+)</code></td><td>分子マーカーの 1 軸</td></tr>
-    <tr><td>片葉の Purkinje 細胞</td><td><code>HOMBA_12852.part~HOMBA_AA30423.celltype~purkinje</code></td><td><code>FNCb(floc.purkinje)</code></td><td>片葉は DHBA 名を持たないので、アンカーは DHBA 名を持つ祖先の片葉小節葉</td></tr>
-    <tr><td>NAC へ投射する VTA のドーパミン細胞</td><td><code>HOMBA_12261.transmitter~DA.out~HOMBA_10339</code></td><td><code>VTA(DA.out-NAC)</code></td><td>投射先で定義される集団</td></tr>
-    <tr><td>左 A4ul の L5 皮質脊髄路細胞</td><td><code>BNA_57_58.layer~L5.celltype~pt.out~HOMBA_AA30565.side~left</code></td><td><code>A4ul(L5.pt.out-Sp.left)</code></td><td>脊髄は SABRA の単位でないので、ラベルでは HOMBA の略称 <code>Sp</code></td></tr>
-    <tr><td>海馬 CA1 の錐体細胞</td><td><code>HOMBA_10297.celltype~pyr</code></td><td><code>CA1(pyr)</code></td><td>CA1 は DHBA 名を持つ SABRA の単位</td></tr>
-    <tr><td>左の背側 9/46 野 III 層の細胞</td><td><code>BNA_15_16.layer~L3.side~left</code></td><td><code>A9/46d(L3.left)</code></td><td>ラベルでは正式略称 <code>A9/46d</code> をそのまま使う</td></tr>
+    <tr><td>弓状核の AgRP ニューロン</td><td><code>HOMBA_10492~marker.AGRP_pos</code></td><td><code>Arc(AGRP+)</code></td><td>ラベルの前半は DHBA の略称 <code>Arc</code></td></tr>
+    <tr><td>側坐核 shell の DRD1 陽性細胞</td><td><code>HOMBA_10341~marker.DRD1_pos</code></td><td><code>NACs(DRD1+)</code></td><td>分子マーカーの 1 軸</td></tr>
+    <tr><td>片葉の Purkinje 細胞</td><td><code>HOMBA_12852~part.HOMBA_AA30423~celltype.purkinje</code></td><td><code>FNCb(floc.purkinje)</code></td><td>片葉は DHBA 名を持たないので、アンカーは DHBA 名を持つ祖先の片葉小節葉</td></tr>
+    <tr><td>NAC へ投射する VTA のドーパミン細胞</td><td><code>HOMBA_12261~transmitter.DA~out.HOMBA_10339</code></td><td><code>VTA(DA.out-NAC)</code></td><td>投射先で定義される集団</td></tr>
+    <tr><td>左 A4ul の L5 皮質脊髄路細胞</td><td><code>BNA_57_58~layer.L5~celltype.pt~out.HOMBA_AA30565~side.left</code></td><td><code>A4ul(L5.pt.out-Sp.left)</code></td><td>脊髄は SABRA の単位でないので、ラベルでは HOMBA の略称 <code>Sp</code></td></tr>
+    <tr><td>海馬 CA1 の錐体細胞</td><td><code>HOMBA_10297~celltype.pyr</code></td><td><code>CA1(pyr)</code></td><td>CA1 は DHBA 名を持つ SABRA の単位</td></tr>
+    <tr><td>左の背側 9/46 野 III 層の細胞</td><td><code>BNA_15_16~layer.L3~side.left</code></td><td><code>A9/46d(L3.left)</code></td><td>ラベルでは正式略称 <code>A9/46d</code> をそのまま使う</td></tr>
   </tbody>
 </table>
 
@@ -271,10 +271,10 @@
 <p>CoBRAC は、左右を最後の facet <code>side</code> で表します。WBAI の決定では Circuit 名に <code>_L</code> / <code>_R</code> を付けず、左右の重複は別に分析します（経緯は付録 D）。ただし、左右を ID から完全に外すと、同じ集団の左と右が 1 つの HCD の中で同じ ID になり、両方を置けません。そのため、左右を区別するときだけ ID に含める規則としています。</p>
 <ul>
   <li><b>左右は facet <code>side</code> で表します。</b>値は <code>left</code> か <code>right</code> の 1 つです。付けなければ「両側、または左右を区別しない」という意味になります。</li>
-  <li><b>アンカーは常に左右のペアです。</b>左の A4ul は <code>BNA_57</code> ではなく、<code>BNA_57_58.side~left</code> と書きます。</li>
+  <li><b>アンカーは常に左右のペアです。</b>左の A4ul は <code>BNA_57</code> ではなく、<code>BNA_57_58~side.left</code> と書きます。</li>
   <li><b>ラベルでは、左右を最後の項目として書きます</b>（<code>A4ul(left)</code>、<code>A8m(L3.left)</code>）。両側なら <code>A4ul</code> です。</li>
-  <li>1 つの HCD に、同じ集団の左と右を別の回路として置けます。<code>BNA_57_58.side~left</code> と <code>BNA_57_58.side~right</code> は別の Circuit ID だからです。</li>
-  <li>両側の回路（<code>BNA_57_58</code>）と片側の回路（<code>BNA_57_58.side~left</code>）を並べると、ほかの細分と同じく、両側の方を Collection にするよう求められます（<code>cobrac:nested-uc</code>、2.9）。</li>
+  <li>1 つの HCD に、同じ集団の左と右を別の回路として置けます。<code>BNA_57_58~side.left</code> と <code>BNA_57_58~side.right</code> は別の Circuit ID だからです。</li>
+  <li>両側の回路（<code>BNA_57_58</code>）と片側の回路（<code>BNA_57_58~side.left</code>）を並べると、ほかの細分と同じく、両側の方を Collection にするよう求められます（<code>cobrac:nested-uc</code>、2.9）。</li>
 </ul>
 <p>古いプロジェクトと Canon には、古い形の UC Descriptor と Circuit ID が残っています。その扱いは付録 C にまとめています。</p>
 <p class="src">典拠：<code>packages/shared/src/ucNaming.ts</code>、<code>packages/shared/test/circuitId.test.ts</code></p>
@@ -291,7 +291,7 @@
     <rect x="30" y="62" width="104" height="34" rx="6" fill="#fff" stroke="#475569" stroke-width="1.4"/><text x="82" y="83.5">NACs</text>
     <rect x="170" y="62" width="114" height="34" rx="6" fill="#fff" stroke="#475569" stroke-width="1.4"/><text x="227" y="83.5">NACs(DRD1+)</text>
   </g>
-  <g font-size="8.6" fill="#374151" text-anchor="middle"><text x="82" y="112">UC: HOMBA_10341</text><text x="227" y="112">UC: HOMBA_10341.marker~DRD1_pos</text></g>
+  <g font-size="8.6" fill="#374151" text-anchor="middle"><text x="82" y="112">UC: HOMBA_10341</text><text x="227" y="112">UC: HOMBA_10341~marker.DRD1_pos</text></g>
   <text x="154" y="146" text-anchor="middle" font-size="9.4" fill="#b91c1c">同じアンカーで facet が部分集合 → 入れ子の UC</text>
   <text x="154" y="164" text-anchor="middle" font-size="9.4" fill="#b91c1c" font-family="JetBrains Mono, monospace" font-weight="700">cobrac:nested-uc</text>
   <rect x="318" y="4" width="358" height="188" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
@@ -416,7 +416,7 @@
 <p>次は <code>uc.json</code> の例です（一部を省略しています）。</p>
 <pre><code>{
   "ucs": [
-    { "circuitId": "BNA_15_16.side~left", "label": "A9/46d(left)",
+    { "circuitId": "BNA_15_16~side.left", "label": "A9/46d(left)",
       "names": "left dorsal area 9/46", "roi": "noROI(input)", "sourceOfId": "BNA",
       "transmitter": "Glutamate", "modulationType": "Excitatory", … },
     { "circuitId": "HOMBA_12261", "label": "VTA",
@@ -440,7 +440,7 @@
 <table>
   <thead><tr><th style="width:22%">使う場所</th><th>Circuit ID と facet の役割</th></tr></thead>
   <tbody>
-    <tr><td><b>Canon</b>（第 5 部）</td><td>回路を、<b>正規化した Circuit ID をキー</b>にして持つ。エントリにはラベルも持つ。複数の単位をまとめたグループは <code>group:&lt;Circuit ID&gt;</code> がキーになる。「より細かい回路」（衝突 C3）の判定は facet で行い、<code>side</code> も facet として数える。たとえば、Canon に両側の Uniform の <code>BNA_57_58</code> があるときに <code>BNA_57_58.side~left</code> を足すと C3 になる。左と右だけなら、別の回路として共存できる。古いプロジェクトの UC Descriptor も、現在の形の Circuit ID にして比べる（付録 C）。</td></tr>
+    <tr><td><b>Canon</b>（第 5 部）</td><td>回路を、<b>正規化した Circuit ID をキー</b>にして持つ。エントリにはラベルも持つ。複数の単位をまとめたグループは <code>group:&lt;Circuit ID&gt;</code> がキーになる。「より細かい回路」（衝突 C3）の判定は facet で行い、<code>side</code> も facet として数える。たとえば、Canon に両側の Uniform の <code>BNA_57_58</code> があるときに <code>BNA_57_58~side.left</code> を足すと C3 になる。左と右だけなら、別の回路として共存できる。古いプロジェクトの UC Descriptor も、現在の形の Circuit ID にして比べる（付録 C）。</td></tr>
     <tr><td><b>BRA-DB</b>（第 7 部）</td><td>BRA-DB の Circuits は Circuit ID（<code>circuit_id</code>）がキーで、同じ集団は同じ ID になるので、複数のプロジェクトの回路が同じレコードに集まる。他のプロジェクトが定義した回路は、共有の語彙として扱う。</td></tr>
     <tr><td><b>オーケストレーター</b>（第 6 部）</td><td>ミッションの各プロジェクトに付ける<b>アンカー</b>は、RCS と同じ <code>HOMBA:&lt;id&gt;</code>、<code>BNA:&lt;l&gt;-&lt;r&gt;</code>、<code>BNAG:&lt;L2&gt;</code> の形で持ち、facet は付けない。完成したプロジェクトのアンカーは、そのプロジェクトの <code>uc.json</code> のすべての Circuit ID（古いプロジェクトでは UC Descriptor）のアンカーの部分から読み直す（6.5）。</td></tr>
   </tbody>

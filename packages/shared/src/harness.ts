@@ -147,7 +147,7 @@ const ROI_OF: Record<(typeof UC_ROI_VALUES)[number], UcRoi> = {
 const ROI_TAG: Record<UcRoi, string> = { roi: "", input: "noROI(input)", output: "noROI(output)", both: "noROI(input,output)" };
 
 export interface UcRow {
-  /** Circuit ID (current rules: the descriptor, e.g. `HOMBA_12261.transmitter~DA`; older projects: the short ID) */
+  /** Circuit ID (current rules: the descriptor, e.g. `HOMBA_12261~transmitter.DA`; older projects: the short ID) */
   id: string;
   /** The descriptor: the Circuit ID again under the current rules; the UC Descriptor of an older project */
   descriptor: string;
@@ -387,7 +387,7 @@ export const HARNESS_SCHEMAS: Record<string, JsonSchema> = {
     ucs: {
       description: "One entry per UC, ROI-internal and external",
       item: record({
-        circuitId: { type: "string", pattern: "^\\S+$", description: "Circuit ID by the UC naming rules: the descriptor in A-Z a-z 0-9 . _ ~, e.g. `HOMBA_12261.transmitter~DA` (no `U.` prefix, no backticks)" },
+        circuitId: { type: "string", pattern: "^\\S+$", description: "Circuit ID by the UC naming rules: the descriptor in A-Z a-z 0-9 . _ ~, e.g. `HOMBA_12261~transmitter.DA` (no `U.` prefix, no backticks)" },
         names: nonEmpty("SABRA official name first (BNA area name or DHBA name from RCS; for a faceted UC followed by the finer population), then synonyms separated by `;`"),
         roi: { enum: UC_ROI_VALUES, description: "internal, or the noROI tag of an external UC" },
         sourceOfId: SOURCE_OF_ID,
@@ -834,7 +834,7 @@ export function checkHcd(files: HcdInputs, opts: CheckHcdOptions = {}): CheckRes
     const namingOpts = { boundary: opts.sabraBoundary, boundaryExempt: opts.boundaryExempt };
     if (idRules) {
       for (const u of ucs) {
-        if (!u.descriptor) errors.push(`uc.json: UC \`${u.id}\`: a UC's Circuit ID is its descriptor, starting with its anchor (HOMBA_<id>, BNA_<left>_<right> or BNAG_<L2>), e.g. \`HOMBA_12261.transmitter~DA\`; put the short name in label.`);
+        if (!u.descriptor) errors.push(`uc.json: UC \`${u.id}\`: a UC's Circuit ID is its descriptor, starting with its anchor (HOMBA_<id>, BNA_<left>_<right> or BNAG_<L2>), e.g. \`HOMBA_12261~transmitter.DA\`; put the short name in label.`);
       }
       errors.push(...checkUcNaming([...ucs, ...collections].filter((c) => c.descriptor), opts.sabra, namingOpts));
     } else errors.push(...checkLegacyUcNaming([...ucs, ...collections.filter((c) => c.descriptor)], opts.sabra, namingOpts));
@@ -1455,7 +1455,7 @@ const gnComment = (g: GnRow, hypotheses: string[] = []) =>
  */
 export const BRA_VERSION = "CoBRAC-v1-1";
 /**
- * v1-2 (2026-12-11): the Circuit ID is the descriptor (`HOMBA_12261.transmitter~DA`), Circuits loses the UC
+ * v1-2 (2026-12-11): the Circuit ID is the descriptor (`HOMBA_12261~transmitter.DA`), Circuits loses the UC
  * Descriptor column, Names holds the label and the names move to the first line of Comments (`Names: …`).
  */
 export const BRA_VERSION_DESCRIPTOR_IDS = "CoBRAC-v1-2";

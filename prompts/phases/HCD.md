@@ -63,11 +63,11 @@ The worker looks up every DOI in Crossref / doi.org and every PMID in PubMed and
 
 ```json
 { "ucs": [ {
-  "circuitId": "HOMBA_12261.transmitter~DA.out~HOMBA_10339", "label": "VTA(DA.out-NAC)",
+  "circuitId": "HOMBA_12261~transmitter.DA~out.HOMBA_10339", "label": "VTA(DA.out-NAC)",
   "names": "ventral tegmental area, dopamine neurons projecting to the nucleus accumbens; VTA DA neurons", "roi": "internal",
   "sourceOfId": "[Schultz, 1997]", "transmitter": "Dopamine", "modulationType": "Modulatory", "comments": "...",
-  "interface": "([U.HOMBA_10341.marker~DRD1_pos]) = HOMBA_12261.transmitter~DA.out~HOMBA_10339([U.HOMBA_10341.marker~DRD1_pos])",
-  "outputSemantics": "[HOMBA_12261.transmitter~DA.out~HOMBA_10339] reward prediction error;",
+  "interface": "([U.HOMBA_10341~marker.DRD1_pos]) = HOMBA_12261~transmitter.DA~out.HOMBA_10339([U.HOMBA_10341~marker.DRD1_pos])",
+  "outputSemantics": "[HOMBA_12261~transmitter.DA~out.HOMBA_10339] reward prediction error;",
   "requirement": "...", "requirementRealization": "...", "capability": "...", "mechanism": "...", "implementation": "..."
 } ] }
 ```
@@ -76,15 +76,15 @@ Collections: `circuitId`, `label` (only for a SABRA unit or a faceted population
 
 ```json
 "collections": [ {
-  "circuitId": "BNAG_IFG.side~left", "label": "IFG(left)", "names": "left inferior frontal gyrus; Broca's region", "sourceOfId": "collection",
-  "subCircuits": ["BNA_29_30.side~left", "BNA_33_34.side~left"], "comments": "Area 44 and area 45 receive different temporal and parietal inputs and support phonological vs. semantic processing [Author, Year]"
+  "circuitId": "BNAG_IFG~side.left", "label": "IFG(left)", "names": "left inferior frontal gyrus; Broca's region", "sourceOfId": "collection",
+  "subCircuits": ["BNA_29_30~side.left", "BNA_33_34~side.left"], "comments": "Area 44 and area 45 receive different temporal and parietal inputs and support phonological vs. semantic processing [Author, Year]"
 } ]
 ```
 
 `connections.json` - `bif`: tissue-level projections from step 2, each with `modelled` (`true`: at least one connection cites one of its papers; `false`: give `reason`) and, in research mode, `candidateIds` (the research.json candidates it comes from); `connections`: UC-to-UC edges from step 4, whose `sender` / `receiver` are Circuit IDs from `uc.json` (not tissue names). One record per paper: `referenceIds` holds exactly one Reference ID, and `taxon`, `measurementMethod`, the pointers and the literature notations describe that paper. `comment`: property and information carried (add species or method details there).
 
 - `senderInLiterature` / `receiverInLiterature`: the name that paper uses for the sending / receiving circuit (e.g. `ventral striatum`, `midbrain dopamine neurons`), not the Circuit ID.
-- `senderRelation` / `receiverRelation`: how the UC relates to that circuit, read as `<UC> <relation> <circuit in the paper>`: `<` the UC is part of the paper's circuit (the paper reports a coarser unit, e.g. UC `HOMBA_10341.marker~DRD1_pos` < `ventral striatum`), `>` the UC contains it (the paper reports a finer unit), `=` the same circuit. Evidence at a coarser granularity is acceptable when marked with `<`.
+- `senderRelation` / `receiverRelation`: how the UC relates to that circuit, read as `<UC> <relation> <circuit in the paper>`: `<` the UC is part of the paper's circuit (the paper reports a coarser unit, e.g. UC `HOMBA_10341~marker.DRD1_pos` < `ventral striatum`), `>` the UC contains it (the paper reports a finer unit), `=` the same circuit. Evidence at a coarser granularity is acceptable when marked with `<`.
 
 - `taxon`: one of `Mouse`, `Rat`, `Cat`, `Marmoset`, `Macaque`, `Human`, `(Mixed)`, `Rodent`, `Rabbit`, `(No description)`: the species of that paper's experiment. The worker compares it with the species PubMed indexes the paper with (MeSH). Use `(No description)` only when the paper names no species of the list; for a species the list lacks (ferret, gerbil, bat …), keep `(No description)` and name the species in `comment`.
 - `measurementMethod`: one of `Anterograde tracing`, `Retrograde tracing`, `Axonal tracing`, `Neuronal Tract Tracing`, `Various tracing`, `Single cell tracing`, `Anterograde Trans-synaptic tracing`, `Retrograde Trans-synaptic tracing`, `Immunohistochemistry(neurobiotin)`, `CRACM`, `Optogenetic`, `Electro physiology`, `DW-MRI`, `fMRI`, `SILPP estimation`, `Anatomical connection in a secondary source`, `Functional connection in a secondary source`, `Unsurveyed secondary source`, `Hypothetical`, `Mixed`, `(No description)`.
@@ -96,8 +96,8 @@ Collections: `circuitId`, `label` (only for a SABRA unit or a faceted population
   "bif": [ { "sender": "ventral tegmental area", "receiver": "nucleus accumbens shell", "comment": "dopaminergic, strong", "referenceIds": ["[Schultz, 1997]"], "modelled": true, "candidateIds": ["C1"] },
            { "sender": "dorsal raphe", "receiver": "nucleus accumbens shell", "comment": "serotonergic", "referenceIds": ["[Author, 2001]"], "modelled": false, "reason": "single study; not needed for the TLF" } ],
   "connections": [ {
-    "sender": "HOMBA_12261.transmitter~DA.out~HOMBA_10339", "senderRelation": "<", "senderInLiterature": "midbrain dopamine neurons",
-    "receiver": "HOMBA_10341.marker~DRD1_pos", "receiverRelation": "<", "receiverInLiterature": "ventral striatum", "comment": "reward prediction error",
+    "sender": "HOMBA_12261~transmitter.DA~out.HOMBA_10339", "senderRelation": "<", "senderInLiterature": "midbrain dopamine neurons",
+    "receiver": "HOMBA_10341~marker.DRD1_pos", "receiverRelation": "<", "receiverInLiterature": "ventral striatum", "comment": "reward prediction error",
     "referenceIds": ["[Schultz, 1997]"], "taxon": "Macaque", "measurementMethod": "Electro physiology",
     "pointersOnLiterature": "<the sentence of [Schultz, 1997] that states this projection, copied verbatim>", "pointersOnFigure": "Fig. 1"
   } ]

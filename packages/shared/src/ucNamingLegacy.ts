@@ -2,7 +2,7 @@
  * The UC naming convention before 2026-12-11, kept to read older projects and Canons and to check projects created
  * before the change: a UC Descriptor (`BNA:57-58/lay:L5/cell:pt/side:left`) next to a short Circuit ID
  * (`A4ul(L5.pt.left)`). Since 2026-12-11 the descriptor itself is the Circuit ID in the BIF character set
- * (`BNA_57_58.layer~L5.celltype~pt.side~left`, see ucNaming.ts) and the short form is only a display label.
+ * (`BNA_57_58~layer.L5~celltype.pt~side.left`, see ucNaming.ts) and the short form is only a display label.
  * `legacyToCircuitId` converts an older descriptor to the current Circuit ID.
  */
 import {
@@ -259,7 +259,7 @@ function anchorAnyCase(s: string): UcAnchor | string {
 
 /**
  * The current Circuit ID of an older descriptor (`HOMBA:12261/nt:DA/out:HOMBA:10339/resp:rpe` →
- * `HOMBA_12261.transmitter~DA.out~HOMBA_10339`). `dropped` holds the `resp` values, which have no axis any more
+ * `HOMBA_12261~transmitter.DA~out.HOMBA_10339`). `dropped` holds the `resp` values, which have no axis any more
  * (write them in Comments or Output Semantics).
  */
 export function legacyToCircuitId(text: string): { id: string; dropped: string[] } | { error: string } {

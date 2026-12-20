@@ -44,13 +44,13 @@ const SABRA: SabraLookup = new Map<string, HombaSabraInfo | null>([
 /** The examples of the rules: [Circuit ID, label, older UC Descriptor]. */
 const EXAMPLES: [string, string, string][] = [
   ["HOMBA_12261", "VTA", "HOMBA:12261"],
-  ["BNA_57_58.side~left", "A4ul(left)", "BNA:57-58/side:left"],
-  ["HOMBA_12499.transmitter~NE", "NC(NE)", "HOMBA:12499/nt:NE"],
-  ["HOMBA_10341.marker~DRD1_pos", "NACs(DRD1+)", "HOMBA:10341/mol:DRD1+"],
-  ["HOMBA_10492.marker~AGRP_pos", "Arc(AGRP+)", "HOMBA:10492/mol:AGRP+"],
-  ["HOMBA_12852.part~HOMBA_AA30423.celltype~purkinje", "FNCb(floc.purkinje)", "HOMBA:12852/part:HOMBA:AA30423/cell:purkinje"],
-  ["BNA_57_58.layer~L5.celltype~pt.out~HOMBA_AA30565.side~left", "A4ul(L5.pt.out-Sp.left)", "BNA:57-58/lay:L5/cell:pt/out:HOMBA:AA30565/side:left"],
-  ["BNA_15_16.layer~L3.side~left", "A9/46d(L3.left)", "BNA:15-16/lay:L3/side:left"],
+  ["BNA_57_58~side.left", "A4ul(left)", "BNA:57-58/side:left"],
+  ["HOMBA_12499~transmitter.NE", "NC(NE)", "HOMBA:12499/nt:NE"],
+  ["HOMBA_10341~marker.DRD1_pos", "NACs(DRD1+)", "HOMBA:10341/mol:DRD1+"],
+  ["HOMBA_10492~marker.AGRP_pos", "Arc(AGRP+)", "HOMBA:10492/mol:AGRP+"],
+  ["HOMBA_12852~part.HOMBA_AA30423~celltype.purkinje", "FNCb(floc.purkinje)", "HOMBA:12852/part:HOMBA:AA30423/cell:purkinje"],
+  ["BNA_57_58~layer.L5~celltype.pt~out.HOMBA_AA30565~side.left", "A4ul(L5.pt.out-Sp.left)", "BNA:57-58/lay:L5/cell:pt/out:HOMBA:AA30565/side:left"],
+  ["BNA_15_16~layer.L3~side.left", "A9/46d(L3.left)", "BNA:15-16/lay:L3/side:left"],
 ];
 
 const errorsFor = (id: string, label: string, sabra: SabraLookup = SABRA) => checkUcNaming([{ id, descriptor: id, label }], sabra).join("\n");
@@ -67,19 +67,19 @@ describe("Circuit ID = descriptor (2026-12-11)", () => {
 
   it("converts older descriptors mechanically (resp is dropped)", () => {
     for (const [id, , old] of EXAMPLES) expect(legacyToCircuitId(old)).toEqual({ id, dropped: [] });
-    expect(legacyToCircuitId("HOMBA:12261/nt:DA/out:HOMBA:10339/resp:rpe")).toEqual({ id: "HOMBA_12261.transmitter~DA.out~HOMBA_10339", dropped: ["rpe"] });
-    expect(legacyToCircuitId("BNA:57")).toEqual({ id: "BNA_57_58.side~left", dropped: [] });
-    expect(legacyToCircuitId("HOMBA:10341/mol:DRD1+,DRD2-,PVALB~hi,SST~lo")).toEqual({ id: "HOMBA_10341.marker~DRD1_pos.marker~DRD2_neg.marker~PVALB_hi.marker~SST_lo", dropped: [] });
-    expect(legacyToCircuitId("HOMBA:10341/mol:HLA-A+/part:oculomotor-region")).toMatchObject({ id: "HOMBA_10341.part~oculomotor_region.marker~HLA_A_pos" });
-    expect(legacyToCircuitId("BNA:65-66&HOMBA:12261&BNAG:MFG")).toEqual({ id: "BNA_65_66.BNAG_MFG.HOMBA_12261", dropped: [] });
+    expect(legacyToCircuitId("HOMBA:12261/nt:DA/out:HOMBA:10339/resp:rpe")).toEqual({ id: "HOMBA_12261~transmitter.DA~out.HOMBA_10339", dropped: ["rpe"] });
+    expect(legacyToCircuitId("BNA:57")).toEqual({ id: "BNA_57_58~side.left", dropped: [] });
+    expect(legacyToCircuitId("HOMBA:10341/mol:DRD1+,DRD2-,PVALB~hi,SST~lo")).toEqual({ id: "HOMBA_10341~marker.DRD1_pos~marker.DRD2_neg~marker.PVALB_hi~marker.SST_lo", dropped: [] });
+    expect(legacyToCircuitId("HOMBA:10341/mol:HLA-A+/part:oculomotor-region")).toMatchObject({ id: "HOMBA_10341~part.oculomotor_region~marker.HLA_A_pos" });
+    expect(legacyToCircuitId("BNA:65-66&HOMBA:12261&BNAG:MFG")).toEqual({ id: "BNA_65_66~BNAG_MFG~HOMBA_12261", dropped: [] });
     // keys of older Canons (lower case) become keys of the current form
-    expect(normalizeUcDescriptor("homba:12261/nt:da")).toBe("homba_12261.transmitter~da");
-    expect(normalizeUcDescriptor("bnag:mfg/lay:l3")).toBe("bnag_mfg.layer~l3");
+    expect(normalizeUcDescriptor("homba:12261/nt:da")).toBe("homba_12261~transmitter.da");
+    expect(normalizeUcDescriptor("bnag:mfg/lay:l3")).toBe("bnag_mfg~layer.l3");
     expect(normalizeUcDescriptor("homba:aa30423")).toBe("homba_aa30423");
   });
 
   it("gives each symbol one role and reads the parts", () => {
-    expect(parseUcDescriptor("BNA_57_58.layer~L5.celltype~pt.out~HOMBA_AA30565.side~left")).toEqual({
+    expect(parseUcDescriptor("BNA_57_58~layer.L5~celltype.pt~out.HOMBA_AA30565~side.left")).toEqual({
       descriptor: {
         anchors: [{ kind: "bna", left: 57, right: 58 }],
         facets: [
@@ -90,52 +90,52 @@ describe("Circuit ID = descriptor (2026-12-11)", () => {
         side: "left",
       },
     });
-    expect(parseUcDescriptor("HOMBA_10341.marker~DRD1_pos.marker~DRD2_neg")).toMatchObject({ descriptor: { facets: [{ axis: "marker", values: ["DRD1_pos", "DRD2_neg"] }] } });
+    expect(parseUcDescriptor("HOMBA_10341~marker.DRD1_pos~marker.DRD2_neg")).toMatchObject({ descriptor: { facets: [{ axis: "marker", values: ["DRD1_pos", "DRD2_neg"] }] } });
     expect(formatUcDescriptor({ anchors: [{ kind: "homba", id: "HOMBA:12261" }, { kind: "bna", left: 63, right: 64 }], facets: [{ axis: "transmitter", values: ["DA"] }], side: "right" })).toBe(
-      "BNA_63_64.HOMBA_12261.transmitter~DA.side~right",
+      "BNA_63_64~HOMBA_12261~transmitter.DA~side.right",
     );
-    expect(ucAnchorKey("HOMBA_12261.BNA_63_64.transmitter~DA")).toBe("bna_63_64.homba_12261");
-    expect(ucSideOf("BNA_57_58.layer~L5.side~left")).toEqual({ base: "bna_57_58.layer~l5", side: "left" });
+    expect(ucAnchorKey("HOMBA_12261~BNA_63_64~transmitter.DA")).toBe("bna_63_64~homba_12261");
+    expect(ucSideOf("BNA_57_58~layer.L5~side.left")).toEqual({ base: "bna_57_58~layer.l5", side: "left" });
     expect(ucSideOf("BNA_57_58")).toBeNull();
   });
 
   it("normalizes case, anchor order and marker order", () => {
-    expect(normalizeUcDescriptor("HOMBA_10341.marker~Drd2_neg.marker~DRD1_pos")).toBe(normalizeUcDescriptor("homba_10341.marker~drd1_pos.marker~drd2_neg"));
-    expect(normalizeUcDescriptor("HOMBA_12261.BNA_65_66")).toBe("bna_65_66.homba_12261");
-    expect(canonicalUcDescriptor("HOMBA_12261.BNA_65_66.side~left")).toEqual({ text: "BNA_65_66.HOMBA_12261.side~left" });
-    expect(errorsFor("HOMBA_12261.BNA_65_66", "A1/2/3ll")).toMatch(/write the Circuit ID `HOMBA_12261\.BNA_65_66` as `BNA_65_66\.HOMBA_12261`/);
+    expect(normalizeUcDescriptor("HOMBA_10341~marker.Drd2_neg~marker.DRD1_pos")).toBe(normalizeUcDescriptor("homba_10341~marker.drd1_pos~marker.drd2_neg"));
+    expect(normalizeUcDescriptor("HOMBA_12261~BNA_65_66")).toBe("bna_65_66~homba_12261");
+    expect(canonicalUcDescriptor("HOMBA_12261~BNA_65_66~side.left")).toEqual({ text: "BNA_65_66~HOMBA_12261~side.left" });
+    expect(errorsFor("HOMBA_12261~BNA_65_66", "A1/2/3ll")).toMatch(/write the Circuit ID `HOMBA_12261~BNA_65_66` as `BNA_65_66~HOMBA_12261`/);
     const dup = checkUcNaming([
-      { id: "HOMBA_10341.marker~DRD1_pos", descriptor: "HOMBA_10341.marker~DRD1_pos", label: "NACs(DRD1+)" },
-      { id: "HOMBA_10341.marker~drd1_pos", descriptor: "HOMBA_10341.marker~drd1_pos", label: "NACs(drd1+)" },
+      { id: "HOMBA_10341~marker.DRD1_pos", descriptor: "HOMBA_10341~marker.DRD1_pos", label: "NACs(DRD1+)" },
+      { id: "HOMBA_10341~marker.drd1_pos", descriptor: "HOMBA_10341~marker.drd1_pos", label: "NACs(drd1+)" },
     ], SABRA);
     expect(dup.join("\n")).toMatch(/are the same Circuit ID/);
   });
 
   it("reports syntax problems with the fix", () => {
-    expect(errorsFor("HOMBA_10341.marker~DRD1", "NACs(DRD1)")).toMatch(/ends with its polarity _pos, _neg, _hi or _lo/);
-    expect(errorsFor("HOMBA_10341.marker~DRD1+", "NACs(DRD1+)")).toMatch(/uses only A-Z a-z 0-9 and `_`/);
-    expect(errorsFor("BNA_57", "A4ul")).toMatch(/write BNA_57_58 and give the side as the last facet side~left/);
+    expect(errorsFor("HOMBA_10341~marker.DRD1", "NACs(DRD1)")).toMatch(/ends with its polarity _pos, _neg, _hi or _lo/);
+    expect(errorsFor("HOMBA_10341~marker.DRD1+", "NACs(DRD1+)")).toMatch(/uses only A-Z a-z 0-9 and `_`/);
+    expect(errorsFor("BNA_57", "A4ul")).toMatch(/write BNA_57_58 and give the side as the last facet side.left/);
     expect(errorsFor("BNA_58_59", "A4ul")).toMatch(/a BNA pair is \(odd, odd\+1\)/);
-    expect(errorsFor("HOMBA_12261.resp~rpe", "VTA(rpe)")).toMatch(/unknown facet axis `resp`/);
-    expect(errorsFor("HOMBA_12261.out~HOMBA_10339.transmitter~DA", "VTA(out-NAC.DA)")).toMatch(/facets go in the order/);
-    expect(errorsFor("HOMBA_12261.side~left.transmitter~DA", "VTA(DA.left)")).toMatch(/side is the last facet/);
-    expect(errorsFor("HOMBA_12261.transmitter~DA.HOMBA_10339", "VTA(DA)")).toMatch(/anchors come before the facets/);
-    expect(errorsFor("HOMBA:12261/nt:DA/resp:rpe", "VTA(DA)")).toMatch(/old descriptor syntax.*write `HOMBA_12261\.transmitter~DA`.*resp is gone: write rpe/);
-    expect(repairFacetValues("HOMBA_10341.part~oculomotor-region")).toBe("HOMBA_10341.part~oculomotor_region");
-    expect(repairFacetValues("HOMBA_10341.part~rostral")).toBeNull();
+    expect(errorsFor("HOMBA_12261~resp.rpe", "VTA(rpe)")).toMatch(/unknown facet axis `resp`/);
+    expect(errorsFor("HOMBA_12261~out.HOMBA_10339~transmitter.DA", "VTA(out-NAC.DA)")).toMatch(/facets go in the order/);
+    expect(errorsFor("HOMBA_12261~side.left~transmitter.DA", "VTA(DA.left)")).toMatch(/side is the last facet/);
+    expect(errorsFor("HOMBA_12261~transmitter.DA~HOMBA_10339", "VTA(DA)")).toMatch(/anchors come before the facets/);
+    expect(errorsFor("HOMBA:12261/nt:DA/resp:rpe", "VTA(DA)")).toMatch(/old descriptor syntax.*write `HOMBA_12261~transmitter\.DA`.*resp is gone: write rpe/);
+    expect(repairFacetValues("HOMBA_10341~part.oculomotor-region")).toBe("HOMBA_10341~part.oculomotor_region");
+    expect(repairFacetValues("HOMBA_10341~part.rostral")).toBeNull();
   });
 
   it("checks the label against the Circuit ID", () => {
-    expect(errorsFor("HOMBA_12261.transmitter~DA", "")).toMatch(/has no label/);
-    expect(errorsFor("HOMBA_12261.transmitter~DA", "VTA")).toMatch(/has 0 parenthesized item\(s\) but the Circuit ID has 1 facet value/);
-    expect(errorsFor("HOMBA_12261.transmitter~DA", "NC(DA)")).toMatch(/must start with `VTA`/);
-    expect(errorsFor("BNA_57_58.side~left", "A4ul(right)")).toMatch(/must end with the item `left`/);
+    expect(errorsFor("HOMBA_12261~transmitter.DA", "")).toMatch(/has no label/);
+    expect(errorsFor("HOMBA_12261~transmitter.DA", "VTA")).toMatch(/has 0 parenthesized item\(s\) but the Circuit ID has 1 facet value/);
+    expect(errorsFor("HOMBA_12261~transmitter.DA", "NC(DA)")).toMatch(/must start with `VTA`/);
+    expect(errorsFor("BNA_57_58~side.left", "A4ul(right)")).toMatch(/must end with the item `left`/);
     expect(errorsFor("HOMBA_12261", "VTA@L")).toMatch(/does not match <SABRA abbreviation>/);
-    expect(errorsFor("HOMBA_AA30423.celltype~purkinje", "CH10(purkinje)")).toMatch(/no DHBA name.*HOMBA_12852 \(FNCb\); add part~HOMBA_AA30423/);
+    expect(errorsFor("HOMBA_AA30423~celltype.purkinje", "CH10(purkinje)")).toMatch(/no DHBA name.*HOMBA_12852 \(FNCb\); add part.HOMBA_AA30423/);
     expect(errorsFor("HOMBA_10339", "NAC")).toMatch(/BNA territory/);
     const twins = checkUcNaming([
       { id: "HOMBA_12261", descriptor: "HOMBA_12261", label: "VTA" },
-      { id: "HOMBA_12261.transmitter~DA", descriptor: "HOMBA_12261.transmitter~DA", label: "VTA" },
+      { id: "HOMBA_12261~transmitter.DA", descriptor: "HOMBA_12261~transmitter.DA", label: "VTA" },
     ]);
     expect(twins.join("\n")).toMatch(/have the same label `VTA`/);
   });
@@ -151,10 +151,10 @@ describe("Circuit ID = descriptor (2026-12-11)", () => {
 const j = (v: unknown) => JSON.stringify(v);
 const META = j({ roi: "Mesolimbic system", tlf: "Reward learning", description: "HCD/FRG of reward learning.", name: "Reward learning in mesolimbic system" });
 const REFS = j({ references: [{ id: "[Schultz, 1997]", doi: "10.1126/science.275.5306.1593", literatureType: "Experimental results" }] });
-const PFC = "BNA_15_16.layer~L3.side~left";
-const VTA = "HOMBA_12261.transmitter~DA.out~HOMBA_10341";
-const NAC = "HOMBA_10341.marker~DRD1_pos";
-const ARC = "HOMBA_10492.marker~AGRP_pos";
+const PFC = "BNA_15_16~layer.L3~side.left";
+const VTA = "HOMBA_12261~transmitter.DA~out.HOMBA_10341";
+const NAC = "HOMBA_10341~marker.DRD1_pos";
+const ARC = "HOMBA_10492~marker.AGRP_pos";
 const fn = (id: string) => ({ requirement: `req of [U.${id}]`, requirementRealization: "real", capability: "cap", mechanism: "mech", implementation: `[U.${id}] = f([U.${id}])` });
 const empty = { interface: "", requirement: "", requirementRealization: "", capability: "", mechanism: "", implementation: "" };
 const base = { sourceOfId: "[Schultz, 1997]", transmitter: "", modulationType: "", comments: "" };
@@ -244,7 +244,7 @@ describe("a project under the 2026-12-11 rules", () => {
     const filesOf = (ucs: unknown[]) => ({ uc: j({ ucs }), connections: j({ bif: BIF, connections: CONNS }), references: REFS, meta: META, frg: null });
     const inc = canonFromProject("u7m2q9xa-1", 1, filesOf(UCS));
     const nac = inc.circuits.find((c) => c.descriptor === NAC)!;
-    expect(nac).toMatchObject({ key: "homba_10341.marker~drd1_pos", circuitId: "NACs(DRD1+)" });
+    expect(nac).toMatchObject({ key: "homba_10341~marker.drd1_pos", circuitId: "NACs(DRD1+)" });
     expect(inc.connections.find((c) => c.sender === normalizeUcDescriptor(VTA))).toMatchObject({ senderCircuitId: "VTA(DA.out-NACs)" });
 
     const canon = mergeCanon(emptyCanonSnapshot("u7m2q9xa-c", "t0"), inc, diffCanon(emptyCanonSnapshot("u7m2q9xa-c", "t0"), inc), {}, 1, "t1");

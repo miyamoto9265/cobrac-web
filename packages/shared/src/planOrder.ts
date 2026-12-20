@@ -38,8 +38,8 @@ export const MAX_ROW_ANCHORS = 40;
 export function normalizePlanAnchor(text: unknown): string[] | null {
   if (typeof text !== "string") return null;
   const t = text.trim();
-  // only the anchors: before the first `/` (older syntax) or the parts without `~` (Circuit ID, 2026-12-11)
-  const head = /^(?:HOMBA|BNAG?):/i.test(t) ? t.split("/")[0] : t.split(".").filter((p) => !p.includes("~")).join(".");
+  // only the anchors: before the first `/` (older syntax) or the parts without `.` (Circuit ID, 2026-12-20)
+  const head = /^(?:HOMBA|BNAG?):/i.test(t) ? t.split("/")[0] : t.split("~").filter((p) => !p.includes(".")).join("~");
   if (!head) return null;
   const r = parseUcDescriptor(head);
   if ("errors" in r) return null;

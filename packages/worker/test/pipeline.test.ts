@@ -641,8 +641,8 @@ describe("Canon constraints in the phase pipeline", () => {
     const snapshot = mergeCanon(base, inc, diffCanon(base, inc), {}, 1, "t1");
     const nac = snapshot.circuits.find((c) => c.circuitId === "NAC")!;
     nac.status = "collection";
-    nac.subCircuits = ["bna_223_224.part~homba_10341"];
-    snapshot.circuits.push({ ...nac, key: "bna_223_224.part~homba_10341", descriptor: "BNA:223-224/part:HOMBA:10341", circuitId: "NAC(shell)", names: "NAC(shell)", status: "uniform", subCircuits: [] });
+    nac.subCircuits = ["bna_223_224~part.homba_10341"];
+    snapshot.circuits.push({ ...nac, key: "bna_223_224~part.homba_10341", descriptor: "BNA:223-224/part:HOMBA:10341", circuitId: "NAC(shell)", names: "NAC(shell)", status: "uniform", subCircuits: [] });
     const info: CanonRunInfo = { canonId: "u7m2q9xa-c1", name: "Reward", policy: "", revision: 1 };
     return { snapshot, info };
   }

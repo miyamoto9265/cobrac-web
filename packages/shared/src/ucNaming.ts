@@ -4,11 +4,11 @@
  * same ID in every BRA. A short label (`VTA(DA.out-NAC)`) is kept for people: CoBRAC draws graphs with it and writes
  * it in the Names column.
  *
- *   Circuit ID = <anchor>{.<anchor>}{.<axis>~<value>}     e.g. BNA_57_58.layer~L5.celltype~pt.side~left
+ *   Circuit ID = <anchor>{~<anchor>}{~<axis>.<value>}     e.g. BNA_57_58~layer.L5~celltype.pt~side.left
  *   label      = <anchor abbreviation>[(<item>{.<item>})] e.g. A4ul(L5.pt.left)
  *
- * Each symbol has one role: `.` separates the parts (anchors, facets), `~` joins an axis and its value, `_` joins the
- * words inside one name (`HOMBA_12261`, `BNA_57_58`, `DRD1_pos`, `HLA_A`). A part with `~` is a facet, one without is
+ * Each symbol has one role: `~` separates the parts (anchors, facets), `.` joins an axis and its value, `_` joins the
+ * words inside one name (`HOMBA_12261`, `BNA_57_58`, `DRD1_pos`, `HLA_A`). A part with `.` is a facet, one without is
  * an anchor; anchors come first.
  *
  * The anchor is always one SABRA unit (a BNA left-right pair or L2 group, or a HOMBA term that has a DHBA name).
@@ -37,7 +37,7 @@ export const MARKER_POLARITIES = ["pos", "neg", "hi", "lo"] as const;
 
 const ANCHOR_SRC = String.raw`(?:HOMBA_[0-9A-Z]+|BNA_\d{1,3}_\d{1,3}|BNAG_[A-Za-z]+)`;
 /** A Circuit ID that describes a population (anchors and facets), in its current form. */
-export const UC_DESCRIPTOR_RE = new RegExp(String.raw`^${ANCHOR_SRC}(?:\.${ANCHOR_SRC})*(?:\.(?:${UC_FACET_AXES.join("|")})~[A-Za-z0-9_]+)*$`);
+export const UC_DESCRIPTOR_RE = new RegExp(String.raw`^${ANCHOR_SRC}(?:~${ANCHOR_SRC})*(?:~(?:${UC_FACET_AXES.join("|")})\.[A-Za-z0-9_]+)*$`);
 /** Any BIF Circuit ID: the characters A-Z a-z 0-9 . _ ~ (a Collection that only groups units is named freely within them). */
 export const BIF_CIRCUIT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._~]*$/;
 const LABEL_ITEM_SRC = String.raw`[A-Za-z0-9][A-Za-z0-9_~/+-]*`;
@@ -172,7 +172,7 @@ export function neocortexBoundaryProblems(d: UcDescriptor): string[] {
     for (const v of f.values) {
       if (!/^BNAG?_/.test(v)) continue;
       const a = parseAnchorToken(v);
-      if (typeof a !== "string") check(a, `${f.axis}~${v}`);
+      if (typeof a !== "string") check(a, `${f.axis}.${v}`);
     }
   }
   return out;
@@ -229,7 +229,7 @@ export function parseAnchorToken(s: string): UcAnchor | string {
   if (!(a >= 1 && a <= 246)) return `\`${s}\`: BNA label IDs are 1-246`;
   if (bna[2] === undefined) {
     const left = a % 2 === 1 ? a : a - 1;
-    return `\`${s}\`: a BNA anchor is always the left-right pair; write BNA_${left}_${left + 1} and give the side as the last facet side~${a % 2 === 1 ? "left" : "right"}`;
+    return `\`${s}\`: a BNA anchor is always the left-right pair; write BNA_${left}_${left + 1} and give the side as the last facet side.${a % 2 === 1 ? "left" : "right"}`;
   }
   const b = Number(bna[2]);
   if (a % 2 !== 1 || b !== a + 1) return `\`${s}\`: a BNA pair is (odd, odd+1), e.g. BNA_57_58`;
@@ -241,7 +241,7 @@ const anchorSortId = (a: UcAnchor) => (a.kind === "homba" ? a.id.slice(6) : a.ki
 
 /**
  * Several anchors are a set (their union), so they are written in one order: BNA areas by label, then BNA groups, then
- * HOMBA terms (each by ID). `BNA_65_66.BNA_63_64` and `BNA_63_64.BNA_65_66` are the same circuit.
+ * HOMBA terms (each by ID). `BNA_65_66~BNA_63_64` and `BNA_63_64~BNA_65_66` are the same circuit.
  */
 export function sortAnchors(anchors: UcAnchor[]): UcAnchor[] {
   const seen = new Set<string>();
@@ -259,18 +259,18 @@ export function formatUcDescriptor(d: UcDescriptor): string {
   const facets = [...d.facets].sort((a, b) => UC_FACET_AXES.indexOf(a.axis) - UC_FACET_AXES.indexOf(b.axis));
   return [
     ...sortAnchors(d.anchors).map(formatAnchor),
-    ...facets.flatMap((f) => f.values.map((v) => `${f.axis}~${v}`)),
-    ...(d.side ? [`side~${d.side}`] : []),
-  ].join(".");
+    ...facets.flatMap((f) => f.values.map((v) => `${f.axis}.${v}`)),
+    ...(d.side ? [`side.${d.side}`] : []),
+  ].join("~");
 }
 
-/** Read the parts of a Circuit ID in the current syntax without judging them (anchors, then `axis~value` facets). */
+/** Read the parts of a Circuit ID in the current syntax without judging them (anchors, then `axis.value` facets). */
 function splitParts(s: string): { anchors: string[]; facets: [string, string][]; misplaced: string[] } {
   const anchors: string[] = [];
   const facets: [string, string][] = [];
   const misplaced: string[] = [];
-  for (const p of s.split(".")) {
-    const i = p.indexOf("~");
+  for (const p of s.split("~")) {
+    const i = p.indexOf(".");
     if (i < 0) (facets.length ? misplaced : anchors).push(p);
     else facets.push([p.slice(0, i), p.slice(i + 1)]);
   }
@@ -294,7 +294,7 @@ export function canonicalUcDescriptor(text: string): { text: string } | { error:
   const head = sortAnchors(parsed as UcAnchor[]).map(formatAnchor);
   const sideIdx = facets.findIndex(([axis]) => axis.toLowerCase() === "side");
   const ordered = sideIdx >= 0 && sideIdx < facets.length - 1 ? [...facets.filter((_, i) => i !== sideIdx), facets[sideIdx]] : facets;
-  return { text: [...head, ...ordered.map(([a, v]) => `${a}~${v}`)].join(".") };
+  return { text: [...head, ...ordered.map(([a, v]) => `${a}.${v}`)].join("~") };
 }
 
 const VALUE_RE = /^[A-Za-z0-9_]+$/;
@@ -308,9 +308,9 @@ export function parseUcDescriptor(text: string): { descriptor: UcDescriptor } | 
   const errors: string[] = [];
   const { anchors: anchorParts, facets: facetParts, misplaced } = splitParts(s);
   if (!s || !anchorParts.length) {
-    return { errors: [`\`${s}\` does not start with an anchor (HOMBA_<id>, BNA_<left>_<right> or BNAG_<L2>), e.g. HOMBA_12261.transmitter~DA`] };
+    return { errors: [`\`${s}\` does not start with an anchor (HOMBA_<id>, BNA_<left>_<right> or BNAG_<L2>), e.g. HOMBA_12261~transmitter.DA`] };
   }
-  if (misplaced.length) errors.push(`\`${s}\`: anchors come before the facets, and every facet is <axis>~<value> (\`${misplaced.join("`, `")}\` is out of place; a value never contains \`.\`, join its words with \`_\`)`);
+  if (misplaced.length) errors.push(`\`${s}\`: anchors come before the facets, and every facet is <axis>.<value> (\`${misplaced.join("`, `")}\` is out of place; a value never contains \`~\` or \`.\`, join its words with \`_\`)`);
   const anchors: UcAnchor[] = [];
   for (const a of anchorParts) {
     const r = parseAnchorToken(a);
@@ -331,7 +331,7 @@ export function parseUcDescriptor(text: string): { descriptor: UcDescriptor } | 
     if (idx < lastIdx) errors.push(`\`${s}\`: facets go in the order ${UC_FACET_AXES.join(", ")} (\`${axis}\` is out of order)`);
     lastIdx = Math.max(lastIdx, idx);
     if (!VALUE_RE.test(v)) {
-      errors.push(`\`${s}\`: the value \`${v}\` of ${axis} uses only A-Z a-z 0-9 and \`_\` (join words with \`_\`, e.g. part~oculomotor_region; never \`-\`, \`+\`, \`:\`, spaces or parentheses)`);
+      errors.push(`\`${s}\`: the value \`${v}\` of ${axis} uses only A-Z a-z 0-9 and \`_\` (join words with \`_\`, e.g. part.oculomotor_region; never \`-\`, \`+\`, \`:\`, spaces or parentheses)`);
       continue;
     }
     if (axis === "side") {
@@ -339,14 +339,14 @@ export function parseUcDescriptor(text: string): { descriptor: UcDescriptor } | 
       else errors.push(`\`${s}\`: side is left or right (omit it for both sides)`);
       continue;
     }
-    if (axis === "marker" && !MARKER_RE.test(v)) errors.push(`\`${s}\`: marker value \`${v}\` ends with its polarity _pos, _neg, _hi or _lo (e.g. marker~DRD1_pos)`);
+    if (axis === "marker" && !MARKER_RE.test(v)) errors.push(`\`${s}\`: marker value \`${v}\` ends with its polarity _pos, _neg, _hi or _lo (e.g. marker.DRD1_pos)`);
     if (/^BNAG?_/.test(v)) {
       const r = parseAnchorToken(v);
       if (typeof r === "string") errors.push(r);
     }
     const prev = facets.find((f) => f.axis === axis);
     if (prev) {
-      if (prev.values.some((x) => x.toLowerCase() === v.toLowerCase())) errors.push(`\`${s}\`: ${axis}~${v} is written twice`);
+      if (prev.values.some((x) => x.toLowerCase() === v.toLowerCase())) errors.push(`\`${s}\`: ${axis}.${v} is written twice`);
       prev.values.push(v);
     } else facets.push({ axis, values: [v] });
   }
@@ -360,22 +360,22 @@ export const isDescriptorId = (text: string) => /^\s*(?:HOMBA|BNAG?)[_:]/i.test(
 const FACET_VALUE_BAD = /[^A-Za-z0-9_]+/g;
 
 /**
- * A Circuit ID whose only problem is characters outside the facet value set (`part~oculomotor-region`,
- * `part~SC(rostral)`), with each run of them replaced by `_` (QC-03-11 automatic fix). Null when the ID is already
+ * A Circuit ID whose only problem is characters outside the facet value set (`part.oculomotor-region`,
+ * `part.SC(rostral)`), with each run of them replaced by `_` (QC-03-11 automatic fix). Null when the ID is already
  * valid or when the replacement does not make it valid.
  */
 export function repairFacetValues(text: string): string | null {
   const t = text.trim();
   if (!t || isLegacyUcDescriptor(t) || !("errors" in parseUcDescriptor(t))) return null;
   const next = t
-    .split(".")
+    .split("~")
     .map((p) => {
-      const i = p.indexOf("~");
+      const i = p.indexOf(".");
       if (i < 0) return p;
       const value = p.slice(i + 1).trim().replace(FACET_VALUE_BAD, "_").replace(/_{2,}/g, "_").replace(/^_+|_+$/g, "");
-      return `${p.slice(0, i).trim()}~${value}`;
+      return `${p.slice(0, i).trim()}.${value}`;
     })
-    .join(".");
+    .join("~");
   if (next === t) return null;
   return "errors" in parseUcDescriptor(next) ? null : next;
 }
@@ -392,10 +392,10 @@ export function normalizeUcDescriptor(text: string): string {
   return formatUcDescriptor({ ...d, facets }).toLowerCase();
 }
 
-/** The anchors of a Circuit ID as a normalized key (`bna_57_58`, `homba_10339.homba_12261`); null when it does not parse. */
+/** The anchors of a Circuit ID as a normalized key (`bna_57_58`, `homba_10339~homba_12261`); null when it does not parse. */
 export function ucAnchorKey(text: string): string | null {
   const r = parseUcDescriptor(text);
-  return "errors" in r ? null : sortAnchors(r.descriptor.anchors).map(formatAnchor).join(".").toLowerCase();
+  return "errors" in r ? null : sortAnchors(r.descriptor.anchors).map(formatAnchor).join("~").toLowerCase();
 }
 
 /** The normalized key without its side, and the side, for a one-sided Circuit ID; null for both sides or an unparsable ID. */
@@ -405,10 +405,10 @@ export function ucSideOf(text: string): { base: string; side: UcSide } | null {
   return { base: normalizeUcDescriptor(formatUcDescriptor({ ...r.descriptor, side: null })), side: r.descriptor.side };
 }
 
-/** Facet values as `axis~value` (lower case), the side included: the population's finer-than-anchor properties. */
+/** Facet values as `axis.value` (lower case), the side included: the population's finer-than-anchor properties. */
 export function ucFacetValues(d: UcDescriptor): Set<string> {
-  const values = d.facets.flatMap((f) => f.values.map((v) => `${f.axis}~${v}`.toLowerCase()));
-  if (d.side) values.push(`side~${d.side}`);
+  const values = d.facets.flatMap((f) => f.values.map((v) => `${f.axis}.${v}`.toLowerCase()));
+  if (d.side) values.push(`side.${d.side}`);
   return new Set(values);
 }
 
@@ -467,11 +467,11 @@ function anchorHead(a: UcAnchor, sabra: SabraLookup | undefined): { head: string
     return { error: `${id} is white matter (a fibre tract), not a population of neurons: anchor the UC on the gray-matter region whose neurons send or receive these fibres, and name the tract in the connection's comment if the source gives it` };
   }
   if (info.atlas === "BNA") {
-    return { error: `${id} lies in BNA territory of SABRA: anchor on the BNA area (BNA_<left>_<right> or BNAG_<L2> from search_bna_candidates); add part~${id} only if the UC is finer than that area` };
+    return { error: `${id} lies in BNA territory of SABRA: anchor on the BNA area (BNA_<left>_<right> or BNAG_<L2> from search_bna_candidates); add part.${id} only if the UC is finer than that area` };
   }
   if (!info.dhbaExact || !info.dhbaAcronym) {
     const alt = info.dhbaHombaId ? ` ${formatHombaId(info.dhbaHombaId)} (${info.dhbaAncestorAcronym})` : " the nearest ancestor with a DHBA name";
-    return { error: `${id} has no DHBA name, so it is not a SABRA unit: anchor on${alt}; add part~${id} only if the UC needs that finer region` };
+    return { error: `${id} has no DHBA name, so it is not a SABRA unit: anchor on${alt}; add part.${id} only if the UC needs that finer region` };
   }
   return { head: sabraAbbr(info.dhbaAcronym), l2: null };
 }
@@ -540,9 +540,9 @@ function labelProblems(id: string, label: string, d: UcDescriptor, sabra: SabraL
   } else if (values !== got.items.length) {
     errors.push(`${where} has ${got.items.length} parenthesized item(s) but the Circuit ID has ${values} facet value(s); write one item per facet value, in facet order, the side last.`);
   } else if (d.side && got.items[got.items.length - 1] !== d.side) {
-    errors.push(`${where} must end with the item \`${d.side}\` (the Circuit ID has side~${d.side}).`);
+    errors.push(`${where} must end with the item \`${d.side}\` (the Circuit ID has side.${d.side}).`);
   } else if (!d.side && got.items.some((x) => (UC_SIDES as readonly string[]).includes(x))) {
-    errors.push(`${where} names a side but the Circuit ID has no side facet; add side~left / side~right or drop the item.`);
+    errors.push(`${where} names a side but the Circuit ID has no side facet; add side.left / side.right or drop the item.`);
   }
   const exp = expectedCircuitHead(d, sabra);
   if ("error" in exp) errors.push(`uc.json: Circuit ID \`${id}\`: ${exp.error}.`);
