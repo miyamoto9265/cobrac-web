@@ -11,6 +11,8 @@
 //   {ID}HCD.xml     HCD image: one ellipse per ROI UC over its circuit, white arrows between them
 //   {ID}FRG.xml     FRG image: rounded rectangles with the Node ID, 2 pt arrows from a node to its subnodes
 //   {ID}.drawio     BIF and HCD as layers of one diagram, with the 60 % opaque Semi-Transparent layer between them
+//   {ID}_paper/     the data paper draft in the LaTeX format of the BRA data paper template ({ID}.tex,
+//                   references.bib, iswba.sty, iswba.bst; dataPaper.ts), to finish and compile into {ID}.pdf
 //   submission-form.txt  the values to paste into the form, question by question
 //
 // The images are draw.io XML (uncompressed `mxfile`). Node positions follow the user's arrangement on the graph
@@ -19,6 +21,7 @@
 
 import dagre from "@dagrejs/dagre";
 import { strToU8, zipSync, type Zippable } from "fflate";
+import { DATA_PAPER_BIB } from "./dataPaper.js";
 import type { EdgeSign, FrgGraph, GraphLayout, HcdGraph } from "./types.js";
 
 /** BRAES Project ID: initial (≤ 5 capitals) + 2-digit year + running title (UpperCamelCase, ≤ 30 alphanumerics). */
@@ -428,10 +431,15 @@ export function buildBraImages(
 export interface BraesFormInput {
   braesProjectId: string;
   contributor: string;
+  /** From the downloading user's settings (absent: a placeholder in the memo) */
+  affiliation?: string;
+  email?: string;
   /** Project sheet Description */
   description: string;
   hasFrg: boolean;
-  files: { bra: string; csvDir: string; bif: string; hcd: string; frg: string };
+  files: { bra: string; csvDir: string; bif: string; hcd: string; frg: string; paperDir: string; paper: string };
+  /** What the authors still have to fill in in the data paper (absent: no paper in the set) */
+  paperTodo?: string[];
   /** What the converter will not carry over (braTemplate.ts notes) */
   notes?: string[];
   /** CoBRAC Project ID and name, for the comment to the manager */
@@ -460,9 +468,9 @@ export function braesFormText(f: BraesFormInput, locale: "ja" | "en"): string {
       ? [`Q6  FRG Image: ${f.files.frg}`, `Q7  HCD Image1: ${f.files.hcd}`]
       : []),
     `Q8  Name: ${f.contributor}`,
-    `Q9  E-mail: ${ja ? "（連絡先のメールアドレス）" : "(contact e-mail address)"}`,
+    `Q9  E-mail: ${f.email || (ja ? "（連絡先のメールアドレス）" : "(contact e-mail address)")}`,
     `Q10 Comment: Created with CoBRAC (project ${f.cobrac.projectId}${f.cobrac.version ? `, BRA data version ${f.cobrac.version}` : ""}).`,
-    `Q11 Affiliation: ${ja ? "（所属。任意）" : "(optional)"}`,
+    `Q11 Affiliation: ${f.affiliation || (ja ? "（所属。任意。設定のプロフィールに入れると、ここと論文に入ります）" : "(optional; enter it in your profile in Settings to have it here and in the paper)")}`,
     `Q12 Consent: ${ja ? "CC-BY-SA での公開と Allen Institute の利用規約に同意する場合にチェックします。" : "check it to agree to publication under CC-BY-SA and to the Allen Institute's Terms of Use."}`,
     "",
     ja ? "Project シートの Description:" : "Description on the Project sheet:",
@@ -475,6 +483,11 @@ export function braesFormText(f: BraesFormInput, locale: "ja" | "en"): string {
           ...(f.notes ?? []).map((n) => `- ${n}`),
           "- 投稿の前に BRA Data Review Tool (ver. 4.4) for v2-3 で形式の審査を通しておくと安心です（https://github.com/wbap/BRA2）。",
           `- 図は draw.io の XML です。配置を直すときは ${f.braesProjectId}.drawio を draw.io で開き、BIF・HCD のレイヤーをそれぞれ「選択範囲のみ」で XML に書き出し直してください。灰色の矢印は、興奮性・抑制性・修飾性を記録から読み取れなかった接続です。`,
+          ...(f.paperTodo
+            ? [
+                `- データ論文の下書きは ${f.files.paperDir} フォルダの LaTeX です（WBAI の BRA data paper template の形式）。赤い [ ] の箇所（${f.paperTodo.join("、")}）を埋めて本文を確かめ、Overleaf などで pdfLaTeX と BibTeX でコンパイルして ${f.files.paper} を作ってください。iswba.sty と iswba.bst は変えずに同じフォルダに置きます。フォームには論文の欄がないので、出し方は BRAES の担当者に確かめてください。`,
+              ]
+            : []),
           ...(nonAscii
             ? [
                 "- 著者名か Description に英語以外の文字があります。英語に直してから記入してください。",
@@ -486,6 +499,11 @@ export function braesFormText(f: BraesFormInput, locale: "ja" | "en"): string {
           ...(f.notes ?? []).map((n) => `- ${n}`),
           "- Running BRA Data Review Tool (ver. 4.4) for v2-3 before submitting catches format errors early (https://github.com/wbap/BRA2).",
           `- The images are draw.io XML. To adjust them, open ${f.braesProjectId}.drawio in draw.io and export the BIF and HCD layers again as XML (selection only). Grey arrows are connections whose sign (excitatory / inhibitory / modulatory) could not be read from the records.`,
+          ...(f.paperTodo
+            ? [
+                `- The data paper draft is the LaTeX in the ${f.files.paperDir} folder (the format of WBAI's BRA data paper template). Fill in the red [ ] marks (${f.paperTodo.join("; ")}), check the text, and compile it with pdfLaTeX and BibTeX (for example on Overleaf) into ${f.files.paper}. Keep iswba.sty and iswba.bst unchanged in the same folder. The form has no field for the paper; ask the BRAES managers how to send it.`,
+              ]
+            : []),
           ...(nonAscii
             ? [
                 "- The author name or the Description contains non-English characters; translate them before filling in the form.",
@@ -508,7 +526,9 @@ export interface BraesBundleInput {
   hcd: HcdGraph;
   frg: FrgGraph;
   layouts?: { hcd?: GraphLayout | null; frg?: GraphLayout | null };
-  form: Omit<BraesFormInput, "braesProjectId" | "files" | "hasFrg" | "notes">;
+  form: Omit<BraesFormInput, "braesProjectId" | "files" | "hasFrg" | "notes" | "paperTodo">;
+  /** Data paper draft (dataPaper.ts) and the template's iswba.sty / iswba.bst by file name; absent = no paper */
+  paper?: { tex: string; bib: string; todo: string[]; assets: Record<string, Uint8Array> };
   locale: "ja" | "en";
 }
 
@@ -520,6 +540,9 @@ export function braesBundleFileNames(id: string) {
     hcd: `${id}HCD.xml`,
     frg: `${id}FRG.xml`,
     drawio: `${id}.drawio`,
+    paperDir: `${id}_paper`,
+    paper: `${id}.pdf`,
+    paperTex: `${id}.tex`,
     form: "submission-form.txt",
     zip: `${id}_BRAES.zip`,
   };
@@ -549,11 +572,18 @@ export function buildBraesBundle(input: BraesBundleInput): Uint8Array {
           hasFrg,
           files: names,
           notes: input.notes,
+          paperTodo: input.paper?.todo,
         },
         input.locale,
       ),
     ),
   };
+  if (input.paper) {
+    files[`${names.paperDir}/${names.paperTex}`] = strToU8(input.paper.tex);
+    files[`${names.paperDir}/${DATA_PAPER_BIB}`] = strToU8(input.paper.bib);
+    for (const [k, v] of Object.entries(input.paper.assets))
+      files[`${names.paperDir}/${k}`] = v;
+  }
   if (!hasFrg) {
     delete files[names.hcd];
     delete files[names.frg];

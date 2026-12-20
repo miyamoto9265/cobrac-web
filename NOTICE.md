@@ -20,3 +20,8 @@ HOMBA is derived from the Allen Developing Human Brain Atlas (DHBA) ontology; th
 日本語:
 
 > 脳領域の用語は Allen Institute の HOMBA（Harmonized Ontology of Mammalian Brain Anatomy、RRID:SCR_027628）によるもので、CC BY 4.0 で提供されています。一部の用語は ROSETTA Candidate Search で修正・追加しています。
+
+## BRA data paper template (iswba.sty, iswba.bst)
+
+- Provider: Whole Brain Architecture Initiative (BRA Data Paper Preparation Manual v2.0, distributed through BRAES). The template was created by Simon Hengchen and Nilo Pedrazzini for the Journal of Open Humanities Data and revised by Yoshimasa Tawatsuji; `iswba.bst` is based on `apacite.bst` (LaTeX Project Public License)
+- Where it appears: `prompts/templates/data-paper/`, copied unchanged into the data paper draft of the BRAES set

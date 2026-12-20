@@ -445,6 +445,16 @@ interface TemplateData {
   records: Record<DataSheet, TemplateRecord[]>;
   counts: Record<DataSheet, number>;
   notes: string[];
+  /** BibTeX of every reference, in the order of the References sheet (template Reference ID and key) */
+  bibtex: TemplateBibEntry[];
+}
+
+export interface TemplateBibEntry {
+  /** Template Reference ID (`Smith, 2011`) */
+  id: string;
+  /** BibTeX key (`Smith_2011`) */
+  key: string;
+  bibtex: string;
 }
 
 /** The template's cells for the project's data (shared by the xlsx export and the converter CSVs). */
@@ -799,7 +809,13 @@ function templateData(
     });
   }
 
-  return { files, paths, ss, sheets, project, records, counts, notes };
+  // references follows refIds one to one
+  const bibtex = references.map((r, i) => ({
+    id: r.id,
+    key: tid.get(refIds[i])!.key,
+    bibtex: r.bibtex.bibtex,
+  }));
+  return { files, paths, ss, sheets, project, records, counts, notes, bibtex };
 }
 
 export function buildTemplateXlsx(
@@ -987,6 +1003,8 @@ export interface ConverterCsvResult {
   files: Record<string, string>;
   rows: Record<Exclude<TemplateSheet, "Project">, number>;
   notes: string[];
+  /** BibTeX of the references (for the data paper's bibliography) */
+  bibtex: TemplateBibEntry[];
 }
 
 const csvCell = (v: CellValue | undefined): string =>
@@ -1007,10 +1025,8 @@ export function buildConverterCsvs(
   template: Uint8Array,
   input: TemplateExportInput,
 ): ConverterCsvResult {
-  const { sheets, ss, project, records, counts, notes } = templateData(
-    template,
-    input,
-  );
+  const { sheets, ss, project, records, counts, notes, bibtex } =
+    templateData(template, input);
   const names = converterCsvNames(input.projectId);
   const files: Record<string, string> = {};
 
@@ -1068,5 +1084,5 @@ export function buildConverterCsvs(
       );
     }
   }
-  return { files, rows: counts, notes };
+  return { files, rows: counts, notes, bibtex };
 }

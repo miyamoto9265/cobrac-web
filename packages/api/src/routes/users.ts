@@ -63,11 +63,18 @@ usersApi.get("/users/me", async (c) => {
 });
 
 usersApi.put("/users/me", async (c) => {
-  const body = (await c.req.json()) as Partial<Pick<UserRecord, "displayName" | "contributorName" | "defaultModel" | "defaultReasoningEffort" | "defaultCanonId">>;
+  const body = (await c.req.json()) as Partial<Pick<UserRecord, "displayName" | "contributorName" | "affiliation" | "contactEmail" | "defaultModel" | "defaultReasoningEffort" | "defaultCanonId">>;
   const u = c.get("user");
   const values: Partial<UserRecord> = {};
   if (typeof body.displayName === "string" && body.displayName.trim()) values.displayName = body.displayName.trim().slice(0, 80);
   if (typeof body.contributorName === "string" && body.contributorName.trim()) values.contributorName = body.contributorName.trim().slice(0, 120);
+  // empty clears: the contact e-mail falls back to the account's
+  if (typeof body.affiliation === "string") values.affiliation = body.affiliation.replace(/\s+/g, " ").trim().slice(0, 300);
+  if (typeof body.contactEmail === "string") {
+    const email = body.contactEmail.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw bad("invalid e-mail address");
+    values.contactEmail = email.slice(0, 254);
+  }
   if ("defaultModel" in body) {
     values.defaultModel = normModel(body.defaultModel);
     if (values.defaultModel) requireModel((await modelPolicy(u)).policy, values.defaultModel);

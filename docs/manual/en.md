@@ -99,7 +99,7 @@ Each output appears in its tab when its step is done.
 - **Tables**: the five CSV files as tables; the raw files can be downloaded.
 - **Report and decision log**: the agent's report of the work, and what it decided and why.
 - **BRA xlsx**: when the data is complete, the header has the download button "BRA data (xlsx)" (the official Template-v2-3 format).
-- **BRAES set**: downloads, as a zip, the files the BRAES submission form asks for (BRA data, BIF / HCD / FRG images, and a note of the values to enter in the form). The BRA data comes as CSVs for the BRA Data Converter: put the CSV folder on Google Drive, convert it with the converter, and attach the spreadsheet it makes to the form. You are asked for the BRAES Project ID (e.g. YT20Oculomotor); check the proposal and press "Download". The images can be opened and adjusted in draw.io.
+- **BRAES set**: downloads, as a zip, the files the BRAES submission form asks for (BRA data, BIF / HCD / FRG images, a data paper draft, and a note of the values to enter in the form). The BRA data comes as CSVs for the BRA Data Converter: put the CSV folder on Google Drive, convert it with the converter, and attach the spreadsheet it makes to the form. You are asked for the BRAES Project ID (e.g. YT20Oculomotor); check the proposal and press "Download". The images can be opened and adjusted in draw.io. The data paper is LaTeX in the format of WBAI's template, with the method, the figures of the data and the references already written in. Fill in the red [ ] marks (affiliation, e-mail, the Review Tool result and so on) and compile it into a PDF, for example on Overleaf.
 - **Accepted in BRAES**: a project whose BRA data BRAES has accepted has a green "Accepted in BRAES" mark next to its name. For now, a site admin checks the acceptance and sets the mark on each project by hand. Point at the mark to see when it was set and for which version. The mark shows on the project page, in the project list and in the public library. Clones and copies do not carry it.
 
 ### Versions
@@ -285,7 +285,7 @@ A **team** lets several people work on the same API keys (the team's budget). A 
 Settings, the gear icon next to your email address at the bottom of the sidebar, has:
 
 - **API keys**: the state of each provider (OpenAI, Anthropic, DeepSeek), and registering, changing or deleting your own key
-- **Profile**: display name and Contributor name (written to Project.csv and the xlsx; English is recommended)
+- **Profile**: display name and Contributor name (written to Project.csv and the xlsx; English is recommended). Affiliation and contact e-mail are optional; when filled in, they go into the data paper and the form note of the BRAES set. Write the affiliation in English as department, institution, city, country. An empty contact e-mail means your sign-in e-mail
 - **Default model / reasoning effort / Canon**: starting values for new projects
 - **Change password**
 - **Language**

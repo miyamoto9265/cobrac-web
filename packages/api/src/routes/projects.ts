@@ -2,6 +2,7 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type {
+  ProjectMeta,
   AnswerRequest,
   BraVersionDetailResponse,
   BradbPackageManifest,
@@ -65,6 +66,7 @@ import {
   buildConverterCsvs,
   type TemplateExportInput,
   buildBraesBundle,
+  buildDataPaper,
   parseCsv,
   braesBundleFileNames,
   isBraesProjectId,
@@ -135,7 +137,7 @@ import {
   putObjectBytes,
   putObjectText,
 } from "../lib/aws.js";
-import { loadBraTemplate } from "../lib/braTemplate.js";
+import { loadBraTemplate, loadDataPaperAssets } from "../lib/braTemplate.js";
 import {
   compareProjectsByCreation,
   findProjectByLegacyId,
@@ -807,8 +809,41 @@ projectsApi.post("/projects/:id/artifacts/braes", async (c) => {
     await loadBraTemplate(),
     await projectTemplateInput(p, id),
   );
+  const names = braesBundleFileNames(id);
+  const meta = await json<Partial<ProjectMeta>>(`workspace/${PROJECT_FILES.meta}`);
+  // the person who downloads the set submits it: their profile fills the author's affiliation and e-mail
+  const affiliation = u.affiliation?.trim() || undefined;
+  const email = u.contactEmail?.trim() || u.email || undefined;
+  const paper = buildDataPaper({
+    braesProjectId: id,
+    contributor: p.contributor,
+    affiliation,
+    email,
+    meta: {
+      roi: meta?.roi || p.roi,
+      tlf: meta?.tlf || p.tlf,
+      description: meta?.description || description,
+      name: meta?.name,
+    },
+    hcd,
+    frg,
+    rows: csvs.rows,
+    bibtex: csvs.bibtex,
+    createdAt: p.createdAt,
+    updatedAt: p.latestVersion?.createdAt ?? p.updatedAt,
+    cobrac: {
+      projectId: P,
+      version: p.latestVersion?.version ?? p.revision,
+      appVersion: env.appVersion,
+    },
+    models: p.usedModels ?? (p.model ? [p.model] : []),
+    researchMode: p.researchMode,
+    hypothesisMode: p.evidenceMode === "hypothesis",
+    files: names,
+  });
   const zip = buildBraesBundle({
     braesProjectId: id,
+    paper: { ...paper, assets: await loadDataPaperAssets() },
     csvs: csvs.files,
     notes: csvs.notes.filter((n) => n.includes("converter")),
     hcd,
@@ -819,6 +854,8 @@ projectsApi.post("/projects/:id/artifacts/braes", async (c) => {
     },
     form: {
       contributor: p.contributor,
+      affiliation,
+      email,
       description,
       cobrac: {
         projectId: P,
@@ -835,7 +872,7 @@ projectsApi.post("/projects/:id/artifacts/braes", async (c) => {
     (!!p.teamId && (await teamItemAccess(u, p.userId, p.teamId)) === "admin");
   if (id !== p.braesProjectId && canSave)
     await updateProject(p.userId, P, { braesProjectId: id });
-  const name = braesBundleFileNames(id).zip;
+  const name = names.zip;
   const url = await presignDownload(p.userId, P, key, {
     ascii: name,
     utf8: name,
