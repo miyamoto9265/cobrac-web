@@ -399,6 +399,8 @@ export class CobracAgentsStack extends Stack {
 
     // the API builds the Template-v2-3 workbook of older projects on demand, from the template bundled next to it
     const braTemplate = resolve(repoRoot, "prompts/templates/Template-v2-3.bra.xlsx");
+    // style files of the BRA data paper template, for the data paper in the BRAES submission set
+    const dataPaperDir = resolve(repoRoot, "prompts/templates/data-paper");
     const specPdf = resolve(repoRoot, "docs", SPEC_PDF_NAME);
     const apiFn = fn("ApiFn", "handlers/http.ts", "handler", {
       memorySize: 1024,
@@ -413,6 +415,8 @@ export class CobracAgentsStack extends Stack {
           // (admin-docs/spec-<hash>.pdf) and hands out presigned URLs. A missing PDF fails the build on purpose.
           afterBundling: (_input: string, outputDir: string) => [
             `cp "${braTemplate}" "${outputDir}/Template-v2-3.bra.xlsx"`,
+            `mkdir -p "${outputDir}/data-paper"`,
+            `cp "${dataPaperDir}/iswba.sty" "${dataPaperDir}/iswba.bst" "${outputDir}/data-paper/"`,
             `mkdir -p "${outputDir}/admin-docs"`,
             `cp "${specPdf}" "${outputDir}/admin-docs/${SPEC_PDF_NAME}"`,
           ],

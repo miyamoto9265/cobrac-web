@@ -13,3 +13,19 @@ export function loadBraTemplate(): Promise<Uint8Array> {
   });
   return cached;
 }
+
+/** Style files of WBAI's BRA data paper template, kept unchanged next to the paper (`data-paper/` beside the handler). */
+export const DATA_PAPER_ASSETS = ["iswba.sty", "iswba.bst"] as const;
+
+let paperAssets: Promise<Record<string, Uint8Array>> | null = null;
+
+export function loadDataPaperAssets(): Promise<Record<string, Uint8Array>> {
+  const dir = env.dataPaperDir || join(process.env.LAMBDA_TASK_ROOT ?? process.cwd(), "data-paper");
+  paperAssets ??= Promise.all(DATA_PAPER_ASSETS.map(async (f) => [f, new Uint8Array(await readFile(join(dir, f)))] as const))
+    .then(Object.fromEntries)
+    .catch((e) => {
+      paperAssets = null;
+      throw e;
+    });
+  return paperAssets;
+}

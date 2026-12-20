@@ -43,6 +43,10 @@ vi.hoisted(() => {
     "../../../prompts/templates/Template-v2-3.bra.xlsx",
     import.meta.url,
   ).pathname;
+  process.env.DATA_PAPER_DIR = new URL(
+    "../../../prompts/templates/data-paper",
+    import.meta.url,
+  ).pathname;
 });
 vi.mock("../src/lib/aws.js", () => ({
   presignDownload: presign,
@@ -655,6 +659,13 @@ describe("project IDs", () => {
           "AL26VorLearningBIF.xml",
           "AL26VorLearningFRG.xml",
           "AL26VorLearningHCD.xml",
+          // the data paper draft with the template's style files
+          ...[
+            "AL26VorLearning.tex",
+            "references.bib",
+            "iswba.sty",
+            "iswba.bst",
+          ].map((f) => `AL26VorLearning_paper/${f}`),
           "submission-form.txt",
         ]
           .map((f) => dir + f)
@@ -669,6 +680,12 @@ describe("project IDs", () => {
       const form = new TextDecoder().decode(files[`${dir}submission-form.txt`]);
       expect(form).toContain("Q2  Project ID: AL26VorLearning");
       expect(form).toContain("VOR circuit");
+      const tex = new TextDecoder().decode(
+        files[`${dir}AL26VorLearning_paper/AL26VorLearning.tex`],
+      );
+      expect(tex).toContain(
+        "Data for Brain Reference Architecture of AL26VorLearning",
+      );
       expect(presign).toHaveBeenLastCalledWith(
         A.sub,
         "u7m2q9xa-2",
